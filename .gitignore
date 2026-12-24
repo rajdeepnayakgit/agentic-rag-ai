@@ -6,3 +6,7 @@ __pycache__/
 .venv/
 *.pdf
 !tests/sample.pdf
+node_modules/
+.wrangler/
+cloudflare/public/static/pdf.mjs
+cloudflare/public/static/pdf.worker.mjs

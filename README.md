@@ -1,6 +1,6 @@
 # Agentic RAG AI
 
-Evidence-first AI knowledge assistant by Rajdeep Nayak. A separate portfolio project, not the previously submitted Langflow assignment.
+Evidence-first AI knowledge assistant by Rajdeep Nayak.
 
 ## Current implementation
 

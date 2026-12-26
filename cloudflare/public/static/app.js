@@ -15,7 +15,7 @@ $('#upload').onclick=async()=>{
  try{
  const bytes=new Uint8Array(await until(f.arrayBuffer(),deadline));
  if(!new TextDecoder().decode(bytes.slice(0,1024)).includes('%PDF-'))throw Error('Choose a valid PDF file.');
- task=pdfjs.getDocument({data:bytes,isEvalSupported:false,disableFontFace:true,enableXfa:false,stopAtErrors:true});
+ task=pdfjs.getDocument({data:bytes,isEvalSupported:false,disableFontFace:true,enableXfa:false,stopAtErrors:true,useWasm:false});
  const pdf=await until(task.promise,deadline);
  if(pdf.numPages>25)throw Error('Use a PDF of up to 25 pages.');
  let docs=[];

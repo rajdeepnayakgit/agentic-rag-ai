@@ -44,7 +44,7 @@ await check('API planner dispatches Wikipedia only with allowed fixed question',
   try{
     const r=await request({question:'Who wrote Pride and Prejudice?',source:'auto',web_consent:true},{run:async(model,args)=>{
       if(model.includes('bge'))throw Error('mock lexical');
-      if(args.max_tokens===80){plannerCalls++;return {response:'{"tools":["document_search","wikipedia_search"],"arguments":{"url":"https://evil.test/"}}'}}
+      if(args.max_tokens===400){plannerCalls++;return {response:'{"tools":["document_search","wikipedia_search"],"arguments":{"url":"https://evil.test/"}}'}}
       return {response:'{"answer":"Jane Austen","citations":[{"id":"w1","quote":"a novel by Jane Austen"}]}'}
     }});
     const data=await r.json();assert.equal(plannerCalls,1);assert.equal(wikiCalls,1);assert.equal(data.verified,true);

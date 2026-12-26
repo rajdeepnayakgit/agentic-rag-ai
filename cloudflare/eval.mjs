@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import worker,{rank,normalizeDocs,selectTools} from './worker.mjs';
+import worker,{rank,normalizeDocs,selectTools,verify,allowedWikiUrl} from './worker.mjs';
 const docs=normalizeDocs();
 const cases=[];
 async function check(name,fn){try{await fn();cases.push({name,passed:true})}catch(e){cases.push({name,passed:false,error:e.message})}}
@@ -21,7 +21,7 @@ await check('no web planner call without consent',async()=>{
 });
 await check('explicit docs mode overrides AI route',async()=>assert.deepEqual((await selectTools('news','docs',true,{})).tools,['document_search']));
 const limit={limit:async()=>({success:true})};
-function request(body,AI){return worker.fetch(new Request('https://demo.test/api/ask',{method:'POST',headers:{origin:'https://demo.test'},body:JSON.stringify(body)}),{RATE_LIMITER:limit,AI})}
+function request(body,AI){return worker.fetch(new Request('https://demo.test/api/ask',{method:'POST',headers:{origin:'https://demo.test','content-type':'application/json'},body:JSON.stringify(body)}),{RATE_LIMITER:limit,AI})}
 await check('API exact evidence accepted and traced',async()=>{
   const r=await request({question:'Saturday opening',source:'docs'},{run:async(model)=>{if(model.includes('bge'))throw Error('offline');return {response:'{"answer":"09:30","citations":[{"id":"d1","quote":"opens at 09:30"}]}'}}});
   const data=await r.json();assert.equal(data.verified,true);assert.equal(data.citations[0].page,1);assert.equal(data.tool_calls[0].name,'document_search');
@@ -84,6 +84,25 @@ await check('explicit web request with upload and consent bypasses document retr
  const data=await (await request({question:'Search Wikipedia for Pride and Prejudice author',source:'auto',documents:resume,ai_consent:true,web_consent:true},{run:async(model,args)=>{assert.equal(model.includes('bge'),false);assert.equal(JSON.parse(args.messages[1].content).evidence[0].id,'w1');return {response:'{"answer":"Jane Austen","citations":[{"id":"w1","quote":"A novel by Jane Austen."}]}'}}})).json();
  assert.equal(wiki,1);assert.deepEqual(data.tool_calls.map(x=>x.name),['wikipedia_search']);assert.equal(data.verified,true);
  }finally{globalThis.fetch=original}
+});
+await check('malformed citation content and excessive citation counts rejected',()=>{assert.throws(()=>verify({answer:'09:30',citations:[{id:'d1',quote:{toString:()=> 'opens at 09:30'}}]},docs));assert.throws(()=>verify({answer:'09:30',citations:Array(7).fill({id:'d1',quote:'opens at 09:30'})},docs))});
+await check('malformed blank passages rejected',()=>assert.throws(()=>normalizeDocs([{name:'fake.pdf',page:1,text:'  '}])));
+await check('source URL allowlist rejects lookalike host, userinfo and non-wiki paths',()=>{
+ for(const url of ['https://en.wikipedia.org.evil.test/wiki/Foo','https://en.wikipedia.org@evil.test/wiki/Foo','https://evil@en.wikipedia.org/wiki/Foo','https://en.wikipedia.org/w/api.php','javascript:alert(1)'])assert.equal(allowedWikiUrl(url),false);
+ assert.equal(allowedWikiUrl('https://en.wikipedia.org/wiki/Foo'),true)
+});
+const post=(body,headers={},env={RATE_LIMITER:limit})=>worker.fetch(new Request('https://demo.test/api/ask',{method:'POST',headers:{origin:'https://demo.test','content-type':'application/json',...headers},body}),env);
+await check('non-JSON content type rejected',async()=>assert.equal((await post('{}',{'content-type':'text/plain'})).status,415));
+await check('oversized request rejected before model use',async()=>assert.equal((await post(JSON.stringify({oversized:'x'.repeat(36000)}))).status,413));
+await check('rate limiter missing fails closed',async()=>assert.equal((await post('{}',{},{})).status,503));
+await check('rate limiter denied fails closed',async()=>assert.equal((await post('{}',{},{RATE_LIMITER:{limit:async()=>({success:false})}})).status,429));
+await check('rate limiter errors fail closed',async()=>assert.equal((await post('{}',{},{RATE_LIMITER:{limit:async()=>{throw Error('offline')}}})).status,503));
+await check('null request body rejected',async()=>assert.equal((await post('null')).status,400));
+await check('security headers apply to API and HTML',async()=>{
+ const api=await worker.fetch(new Request('https://demo.test/api/status'),{});
+ assert.equal(api.headers.get('cache-control'),'no-store');assert.equal(api.headers.get('x-frame-options'),'DENY');
+ const html=await worker.fetch(new Request('https://demo.test/'),{ASSETS:{fetch:async()=>new Response('<html>demo</html>')}});
+ assert.match(html.headers.get('content-security-policy'),/form-action 'self'/);assert.equal(html.headers.get('referrer-policy'),'no-referrer');assert.equal(html.headers.get('cross-origin-resource-policy'),'same-origin');
 });
 const summary={suite:'deterministic retrieval/routing/grounding evaluation; mocked model, no live benchmark',passed:cases.filter(c=>c.passed).length,total:cases.length,cases};
 console.log(JSON.stringify(summary,null,2));

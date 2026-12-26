@@ -51,6 +51,40 @@ await check('API planner dispatches Wikipedia only with allowed fixed question',
     assert.equal(data.planner,'structured AI planner');assert.equal(data.tool_calls[1].name,'wikipedia_search');
   }finally{globalThis.fetch=original}
 });
+const resume=[{name:'synthetic-resume.pdf',page:1,text:'Nila Exampleton — Software Developer. Python and web applications.'},{name:'synthetic-resume.pdf',page:2,text:'Education: Example College of Computing.'}];
+await check('uploaded pronoun name question uses header context and never Wikipedia',async()=>{
+ const original=globalThis.fetch;globalThis.fetch=async()=>assert.fail('unexpected network call');
+ try{
+ const r=await request({question:'whats his name?',source:'auto',documents:resume,ai_consent:true,web_consent:true},{run:async(model,args)=>{
+  if(model.includes('bge'))throw Error('offline embeddings');
+  const payload=JSON.parse(args.messages[1].content);
+  assert.equal(payload.evidence[0].page,1);
+  return {response:'{"answer":"Nila Exampleton","citations":[{"id":"d1","quote":"Nila Exampleton — Software Developer"}]}'}
+ }});
+ const data=await r.json();assert.equal(data.answer,'Nila Exampleton');assert.equal(data.verified,true);
+ assert.equal(data.planner,'uploaded document priority');assert.equal(data.tool_calls.length,1);assert.equal(data.citations[0].page,1);
+ }finally{globalThis.fetch=original}
+});
+await check('name unsupported by exact quotation returns clarification',async()=>{
+ const r=await request({question:'whats his name?',source:'auto',documents:resume,ai_consent:true,web_consent:true},{run:async(model)=>{
+  if(model.includes('bge'))throw Error('offline embeddings');
+  return {response:'{"answer":"Invented Person","citations":[{"id":"d1","quote":"Nila Exampleton — Software Developer"}]}'}
+ }});
+ const data=await r.json();assert.equal(data.verified,false);assert.equal(data.mode,'needs clarification');assert.equal(data.citations.length,0);
+});
+await check('loaded PDF missing unrelated context does not send question to wiki',async()=>{
+ const original=globalThis.fetch;globalThis.fetch=async()=>assert.fail('unexpected web search');
+ try{const data=await (await request({question:'admission price',source:'auto',documents:resume,ai_consent:true,web_consent:true},{run:async()=>{throw Error('offline')}})).json();
+ assert.equal(data.verified,false);assert.deepEqual(data.tool_calls.map(x=>x.name),['document_search']);}
+ finally{globalThis.fetch=original}
+});
+await check('explicit web request with upload and consent bypasses document retrieval',async()=>{
+ const original=globalThis.fetch;let wiki=0;globalThis.fetch=async(url)=>{wiki++;assert.equal(url.hostname,'en.wikipedia.org');return Response.json({query:{pages:[{title:'Pride and Prejudice',fullurl:'https://en.wikipedia.org/wiki/Pride_and_Prejudice',extract:'A novel by Jane Austen.'}]}})};
+ try{
+ const data=await (await request({question:'Search Wikipedia for Pride and Prejudice author',source:'auto',documents:resume,ai_consent:true,web_consent:true},{run:async(model,args)=>{assert.equal(model.includes('bge'),false);assert.equal(JSON.parse(args.messages[1].content).evidence[0].id,'w1');return {response:'{"answer":"Jane Austen","citations":[{"id":"w1","quote":"A novel by Jane Austen."}]}'}}})).json();
+ assert.equal(wiki,1);assert.deepEqual(data.tool_calls.map(x=>x.name),['wikipedia_search']);assert.equal(data.verified,true);
+ }finally{globalThis.fetch=original}
+});
 const summary={suite:'deterministic retrieval/routing/grounding evaluation; mocked model, no live benchmark',passed:cases.filter(c=>c.passed).length,total:cases.length,cases};
 console.log(JSON.stringify(summary,null,2));
 if(summary.passed!==summary.total)process.exitCode=1;

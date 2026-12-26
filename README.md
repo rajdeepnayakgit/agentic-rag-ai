@@ -8,14 +8,14 @@ Evidence-first AI knowledge assistant by Rajdeep Nayak.
 
 Try the bundled **Cedar Lab** example: choose Document only and ask "What time does Cedar Lab open on Saturdays?" (expected: 09:30, page 1). Ask "What is the entry fee?" (expected: insufficient evidence). If AI is unavailable, retrieval fallback is labeled honestly.
 
-To test PDF upload, download [fictional Maple Observatory PDF](examples/maple-observatory.pdf), load it locally, permit selected excerpts to be processed by AI, and ask:
+To test PDF upload, download [fictional Maple Observatory PDF](examples/maple-observatory.pdf), wait for automatic local loading, permit selected excerpts to be processed by AI, and ask:
 - "What time does Maple Observatory open on Mondays?" Expected: 18:15, page 1.
 - "Do I need to reserve a ticket?" Expected: yes, page 2.
 - "How much does admission cost?" Expected: insufficient evidence.
 
 ### Cloudflare upgrade architecture
 
-- Browser: PDF.js local parsing, candidate budget of 24 passages; longer PDFs use 16 keyword-prioritized passages plus eight distributed remaining passages.
+- Browser: choosing a PDF automatically starts local parsing and immediately clears the previous document and consent. If loading fails, asking stays disabled until retry or explicit sample restore. PDF.js local parsing, candidate budget of 24 passages; longer PDFs use 16 keyword-prioritized passages plus eight distributed remaining passages.
 - Worker: BM25 lexical retrieval and semantic cosine matching independently rank all selected candidates. Reciprocal rank fusion combines rankings; an embedding failure falls back to BM25.
 - Auto mode prioritizes the uploaded PDF, with first-page context for name questions. Web search with a PDF loaded requires an explicit web request or Web only mode, plus consent. With no upload, the bundled example supports automatic routing. Auto planning (only with explicit web consent): a structured AI planner selects from two read-only tools, document search and Wikipedia. The caller uses server-owned arguments; the planner cannot supply URLs or document text to Wikipedia. Source overrides and strict boolean consent are checked server-side. Tool name, status and result count are shown; deterministic routing is the fallback. This is structured model-driven tool dispatch, not an assertion of native provider function calling.
 - Security safeguards: strict JSON and explicit boolean consent, bounded request bytes and passage metadata, same-origin requests, fail-closed rate limiting, strict citations and Wikipedia source URLs, no PDF excerpts sent for explicit web requests, browser-local parsing with file signature, page and time limits, and safe text-only rendering. The public demo has no user authentication and citation matching does not establish answer truth or eliminate prompt injection; avoid sensitive files.

@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node cloudflare/build.mjs",
-    "test": "node --test cloudflare/tests.mjs",
+    "test": "node --test cloudflare/tests.mjs cloudflare/ui-tests.mjs",
     "deploy": "npm run build && wrangler deploy",
     "eval": "node cloudflare/eval.mjs"
   },

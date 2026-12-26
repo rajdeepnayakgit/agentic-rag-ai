@@ -2,7 +2,25 @@
 
 Evidence-first AI knowledge assistant by Rajdeep Nayak.
 
-## Current implementation
+## Live portfolio demo
+
+[Open Agentic RAG AI](https://agentic-rag-ai.rajdeepnayak201.workers.dev/).
+
+Try the bundled **Cedar Lab** example: choose Document only and ask "What time does Cedar Lab open on Saturdays?" (expected: 09:30, page 1). Ask "What is the entry fee?" (expected: insufficient evidence). If AI is unavailable, retrieval fallback is labeled honestly.
+
+To test PDF upload, download [fictional Maple Observatory PDF](examples/maple-observatory.pdf), load it locally, permit selected excerpts to be processed by AI, and ask:
+- "What time does Maple Observatory open on Mondays?" Expected: 18:15, page 1.
+- "Do I need to reserve a ticket?" Expected: yes, page 2.
+- "How much does admission cost?" Expected: insufficient evidence.
+
+### Cloudflare upgrade architecture
+
+- Browser: PDF.js local parsing, candidate budget of 24 passages; longer PDFs use 16 keyword-prioritized passages plus eight distributed remaining passages.
+- Worker: BM25 lexical retrieval and semantic cosine matching independently rank all selected candidates. Reciprocal rank fusion combines rankings; an embedding failure falls back to BM25.
+- Auto mode (only with explicit web consent): a structured AI planner selects from two read-only tools, document search and Wikipedia. The caller uses server-owned arguments; the planner cannot supply URLs or document text to Wikipedia. Source overrides and strict boolean consent are checked server-side. Tool name, status and result count are shown; deterministic routing is the fallback. This is structured model-driven tool dispatch, not an assertion of native provider function calling.
+- Evaluation: `npm test` (regression suite) and `npm run eval` (deterministic offline retrieval, routing, grounding and privacy suite). Mocked model/embedding/Wikipedia outputs test the actual Worker request handler; they are not live accuracy measurements.
+
+## Local FastAPI alternative (older implementation)
 
 - FastAPI and responsive HTML/CSS/JavaScript chat interface.
 - PDF text extraction by page, bounded chunks, session-isolated temporary storage. Arbitrary uploads disabled by default; a fictional sample is ready to query.
@@ -36,4 +54,4 @@ Reference: [Workers AI](https://developers.cloudflare.com/workers-ai/), [Render 
 
 ## Cloudflare deployment (no card alternative)
 
-The same repository also contains a Cloudflare-native implementation. Run `npm install`, `npm run build` and `npm test`. Deploy via Cloudflare Workers Builds (`npm run deploy`) using `wrangler.jsonc`; built-in Workers AI and rate-limit bindings avoid storing an AI token. The browser extracts text with PDF.js locally, and sends only short ranked passages with explicit consent per document. The source PDF is not uploaded or stored. The current demo limits PDFs to 3 MB / 25 pages, processes up to 60 passages in the browser, and sends up to 24 selected passages per question. Scanned/encrypted PDFs are not supported. The web tool searches English Wikipedia only; it is not a general web engine and cannot guarantee recent facts. It requires checkbox consent. Model citations are checked against verbatim excerpts, not independently fact-checked. Seven local Worker tests cover grounding, invalid citations, missing evidence, cross-origin requests, metadata limits and PDF excerpt consent. The live AI and hosting must be verified separately. Keep the Cloudflare account on Workers Free; no paid plans or API tokens are needed for the intended Worker binding.
+The same repository also contains a Cloudflare-native implementation. Run `npm install`, `npm run build` and `npm test`. Deploy via Cloudflare Workers Builds (`npm run deploy`) using `wrangler.jsonc`; built-in Workers AI and rate-limit bindings avoid storing an AI token. The browser extracts text with PDF.js locally, and sends only short ranked passages with explicit consent per document. The source PDF is not uploaded or stored. The current demo limits PDFs to 3 MB / 25 pages, processes up to 60 passages in the browser, and sends up to 24 selected passages per question. Scanned/encrypted PDFs are not supported. The web tool searches English Wikipedia only; it is not a general web engine and cannot guarantee recent facts. It requires checkbox consent. Model citations are checked against verbatim excerpts, not independently fact-checked. The Worker regression and evaluation suites run offline; verify hosted inference separately after deployment. Keep the Cloudflare account on Workers Free; no paid plans or API tokens are needed for the intended Worker binding.

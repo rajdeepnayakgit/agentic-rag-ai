@@ -1,1 +1,83 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Agentic RAG AI</title><link rel="stylesheet" href="/static/style.css"></head><body><header><div class="brand"><span class="logo">✳</span><div><strong>Agentic RAG AI</strong><small>Evidence-first knowledge assistant</small></div></div><span id="status" class="pill">Checking service…</span></header><main><aside><h2>Knowledge workspace</h2><p>Search your document, ask a question and inspect its sources.</p><section class="box"><span class="eyebrow">ACTIVE DOCUMENT</span><h3 id="doc">Cedar Lab sample.pdf</h3><small id="detail">Loading…</small><button id="reset" class="secondary">Restore sample</button></section><section class="box"><h3>Upload a PDF</h3><p>Choose a PDF to load it automatically in your browser. Text PDFs · maximum 3 MB / 25 pages. PDF text stays in this browser tab. Only selected excerpts are sent to the AI when you consent. Do not use sensitive data.</p><input type="file" id="file" accept="application/pdf,.pdf"><button id="upload">Retry / load PDF locally</button><small id="uploadStatus" role="status"></small></section><section class="box"><h3>Source routing</h3><label for="mode">Search mode</label><select id="mode"><option value="auto">Auto select (uploaded PDF first)</option><option value="docs">Document only</option><option value="web">Web only</option></select><label class="consent"><input type="checkbox" id="aiConsent"> Allow selected PDF excerpts and my question to be processed by Cloudflare AI.</label><label class="consent"><input type="checkbox" id="consent"> Allow my question to be sent to Wikipedia web search (not document text). With a PDF loaded, web search requires an explicit request or Web only mode.</label></section></aside><article><div class="intro"><span class="eyebrow">HYBRID SEARCH · TOOL CALLS · EVIDENCE</span><h1>Ask. Retrieve. Verify.</h1><p>Hybrid retrieval combines BM25 keyword matches and semantic embeddings. Auto mode can select read-only tools, including consented Wikipedia search. Citation matching checks evidence quotes; it is not independent fact-checking.</p></div><div id="messages" aria-live="polite"><div class="message ai"><b>Try asking</b><div class="examples"><button data-question="What time does Cedar Lab open on Saturdays?">Saturday opening time?</button><button data-question="Do visitors need to book ahead?">Booking required?</button><button data-question="What is the entry fee?">Entry fee?</button></div></div></div><form id="chat"><label for="question" class="sr">Your question</label><textarea id="question" required maxlength="500" placeholder="Ask something about your document…" rows="2"></textarea><button id="send" type="submit">Ask ↗</button></form><small class="notice">Built by Rajdeep Nayak · Portfolio prototype · Free services may be unavailable or rate limited.</small></article></main><script type="module" src="/static/app.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Agentic RAG AI by Rajdeep Nayak</title>
+  <meta name="description" content="Bilingual evidence-first PDF voice assistant, with verified source quotations.">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo" aria-hidden="true">✳</span><div><strong>Agentic RAG AI by Rajdeep Nayak</strong><small>Evidence-first, bilingual voice assistant</small></div></div>
+  <span id="status" class="pill" role="status">Checking service…</span>
+</header>
+<main>
+  <aside>
+    <h2>Knowledge workspace</h2>
+    <p>Search your document, ask a question and inspect its sources.</p>
+    <section class="box"><span class="eyebrow">ACTIVE DOCUMENT</span><h3 id="doc">Cedar Lab sample.pdf</h3><small id="detail">Loading…</small><button id="reset" class="secondary">Restore sample</button></section>
+    <section class="box">
+      <h3>Upload a PDF</h3>
+      <p>Choose a PDF to load it automatically in your browser. Text PDFs · maximum 3 MB / 25 pages. PDF text stays in this browser tab. Only selected excerpts are sent to the AI when you consent. Do not use sensitive data.</p>
+      <label for="file" class="sr">Choose a PDF</label>
+      <input type="file" id="file" accept="application/pdf,.pdf">
+      <button id="upload">Retry / load PDF locally</button>
+      <small id="uploadStatus" role="status"></small>
+    </section>
+    <section class="box">
+      <h3>Source routing</h3><label for="mode">Search mode</label>
+      <select id="mode"><option value="auto">Auto select (uploaded PDF first)</option><option value="docs">Document only</option><option value="web">Web only</option></select>
+      <label class="consent"><input type="checkbox" id="aiConsent"> Allow selected PDF excerpts and my question to be processed by Cloudflare AI.</label>
+      <label class="consent"><input type="checkbox" id="consent"> Allow my question to be sent to Wikipedia web search (not document text). With a PDF loaded, web search requires an explicit request or Web only mode.</label>
+    </section>
+  </aside>
+  <article>
+    <div class="intro">
+      <span class="eyebrow">HYBRID SEARCH · BILINGUAL VOICE · EVIDENCE</span>
+      <h1>Ask. Listen. Verify.</h1>
+      <p>Speak or type in English or हिन्दी. Hybrid retrieval combines BM25 and semantic embeddings; cited source quotations are matched against evidence, not independently fact-checked.</p>
+    </div>
+    <section class="voice-panel" id="voicePanel" aria-labelledby="voiceHeading">
+      <div class="voice-top">
+        <div>
+          <span class="eyebrow">VOICE ASSISTANT</span>
+          <h2 id="voiceHeading">Talk to your document</h2>
+        </div>
+        <label class="language-label" for="language"><span>Answer &amp; speech language</span>
+          <select id="language"><option value="en">English (India)</option><option value="hi" lang="hi">हिन्दी (Hindi)</option></select>
+        </label>
+      </div>
+      <div class="voice-controls">
+        <button type="button" id="mic" class="mic" aria-pressed="false" aria-describedby="voiceNotice">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg><span id="micLabel">Start microphone</span>
+        </button>
+        <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <span id="voiceStatus" class="voice-status" role="status" aria-live="polite">Idle · तैयार</span>
+        <button type="button" id="stopVoice" class="secondary stop-voice" disabled>Stop voice ■</button>
+      </div>
+      <small id="voiceNotice" role="status">Enable voice processing, then press the microphone. Edit the transcription and select Ask to send it.</small>
+      <label class="consent voice-consent"><input id="voiceConsent" type="checkbox"> I allow browser speech processing. My browser/OS may send microphone audio or speech text to its own remote speech service. This app does not record or store audio. Questions and document excerpts follow the AI/web consent rules above.</label>
+      <label class="consent"><input id="autoSpeak" type="checkbox" checked> Speak answers aloud when voice processing is allowed. Playback depends on available browser/OS language voices.</label>
+      <small class="voice-footnote">No automatic microphone restart. Waveform is a visual activity indicator, not a recording or audio-level meter. Text chat works without voice.</small>
+    </section>
+    <div id="messages" aria-live="polite">
+      <div class="message ai"><b>Try asking / पूछें</b><div class="examples">
+        <button type="button" data-question="What time does Cedar Lab open on Saturdays?">Saturday opening time?</button>
+        <button type="button" data-question="Do visitors need to book ahead?">Booking required?</button>
+        <button type="button" data-question="What is the entry fee?">Entry fee?</button>
+        <button type="button" data-question="सीडर लैब शनिवार को कितने बजे खुलती है?" data-lang="hi" lang="hi">शनिवार को कितने बजे खुलती है?</button>
+        <button type="button" data-question="क्या पहले से बुकिंग ज़रूरी है?" data-lang="hi" lang="hi">क्या बुकिंग ज़रूरी है?</button>
+      </div></div>
+    </div>
+    <form id="chat">
+      <label for="question" class="sr">Your question or editable transcript</label>
+      <textarea id="question" required maxlength="500" placeholder="Type or speak a question… / प्रश्न लिखें या बोलें" rows="3"></textarea>
+      <button id="send" type="submit">Ask ↗</button>
+    </form>
+    <small class="notice">Agentic RAG AI by Rajdeep Nayak · Portfolio prototype · Free services may be unavailable or rate limited.</small>
+  </article>
+</main>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>

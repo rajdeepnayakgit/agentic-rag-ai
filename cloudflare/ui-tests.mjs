@@ -2,17 +2,19 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-const source=readFileSync(new URL('./public/static/app.js',import.meta.url),'utf8').replace("import * as pdfjs from './pdf.mjs';","");
-function harness(){
+import {createVoiceController} from './public/static/voice.mjs';
+import {answerLanguage,explicitWeb,lexicalWords} from './public/static/language.mjs';
+const source=readFileSync(new URL('./public/static/app.js',import.meta.url),'utf8').replace(/^import .*;$/gm,'');
+function harness(voicePlatform){
  const nodes=new Map(),requests=[];
- function el(){return{value:'',checked:false,disabled:false,files:[],textContent:'',children:[],append(...c){this.children.push(...c)},replaceChildren(...c){this.children=c},scrollIntoView(){}}}
+ function el(){return{value:'',checked:false,disabled:false,files:[],textContent:'',children:[],append(...c){this.children.push(...c)},replaceChildren(...c){this.children=c},scrollIntoView(){},setAttribute(){}}}
  const get=id=>{if(!nodes.has(id))nodes.set(id,el());return nodes.get(id)};
- get('#mode').value='auto';
+ get('#mode').value='auto';get('#language').value='en';
  const pdfjs={GlobalWorkerOptions:{},getDocument:()=>({promise:Promise.resolve({
   numPages:1,async getPage(){return {async getTextContent(){return {items:[{str:'Nila Exampleton'},{str:'Software Developer'}]}},cleanup(){}}}
  }),async destroy(){}})};
  const ctx=vm.createContext({document:{querySelector:get,querySelectorAll:()=>[],createElement:el},pdfjs,
-  TextEncoder,TextDecoder,Uint8Array,Date,setTimeout,clearTimeout,fetch:async(url,opt)=>{
+  createVoiceController:options=>createVoiceController({...options,platform:voicePlatform??{}}),answerLanguage,explicitWeb,lexicalWords,TextEncoder,TextDecoder,Uint8Array,Date,setTimeout,clearTimeout,fetch:async(url,opt)=>{
    if(url==='/api/status')return {ok:true,json:async()=>({model_configured:true})};
    requests.push(JSON.parse(opt.body));return {ok:true,json:async()=>({route:['Document header context'],mode:'AI answer',answer:'Nila Exampleton',citations:[]})}
   }});
@@ -39,4 +41,19 @@ test('retry available; no old or selected PDF sent for a consented explicit web 
  const h=harness();await h.choose('fictional.pdf');await h.get('#upload').onclick();assert.equal(h.requests.length,0);
  h.get('#consent').checked=true;await h.ask('Search Wikipedia for Pride and Prejudice author');
  assert.equal(h.requests.length,1);assert.equal(h.requests[0].documents,undefined);assert.equal(h.requests[0].ai_consent,false);
+});
+
+test('bilingual voice transcript does not post automatically, edited question observes PDF consent',async()=>{
+ let recognition;
+ class MockRecognition{constructor(){recognition=this}start(){this.onstart()}abort(){this.aborted=true}}
+ const h=harness({SpeechRecognition:MockRecognition,isSecureContext:true});await h.choose('voice-fictional.pdf');
+ h.get('#language').value='hi';h.get('#language').onchange();
+ h.get('#voiceConsent').checked=true;h.get('#voiceConsent').onchange();
+ h.get('#mic').onclick();assert.equal(recognition.lang,'hi-IN');
+ recognition.onresult({results:[[{transcript:'उसका नाम क्या है?'}]]});recognition.onend();
+ assert.equal(h.get('#question').value,'उसका नाम क्या है?');assert.equal(h.requests.length,0);
+ h.get('#question').value='व्यक्ति का नाम क्या है?';h.get('#question').oninput();
+ await h.ask(h.get('#question').value);assert.equal(h.requests.length,0);
+ h.get('#aiConsent').checked=true;await h.ask(h.get('#question').value);
+ assert.equal(h.requests.length,1);assert.equal(h.requests[0].language,'hi');assert.equal(h.requests[0].documents[0].name,'voice-fictional.pdf');
 });

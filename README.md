@@ -1,6 +1,6 @@
-# Agentic RAG AI
+# Agentic RAG AI by Rajdeep Nayak
 
-Evidence-first AI knowledge assistant by Rajdeep Nayak.
+Evidence-first bilingual AI voice and PDF knowledge assistant by Rajdeep Nayak.
 
 ## Live portfolio demo
 
@@ -13,13 +13,30 @@ To test PDF upload, download [fictional Maple Observatory PDF](examples/maple-ob
 - "Do I need to reserve a ticket?" Expected: yes, page 2.
 - "How much does admission cost?" Expected: insufficient evidence.
 
+## Bilingual voice assistant
+
+- Select **English (India)** or **हिन्दी (Hindi)** for recognition, generated answers, and speech playback.
+- Check the separate **browser voice processing consent**, then press the microphone. The browser requests microphone permission when required. Interim and final transcripts appear in the editable question field; nothing is sent automatically. Edit, then press **Ask**.
+- Spoken replies are optional. With voice consent and **Speak answers aloud** selected, verified answers and honest refusal/fallback messages can be read in the chosen language. **Stop voice** cancels recognition or speech immediately; pressing the mic during playback interrupts speech and starts a fresh dictated question. The per-answer **Play answer** button retries playback after browser autoplay restrictions.
+- PDF parsing and document consent are unchanged. New PDFs automatically clear stale document context and web/AI consent. Questions can cross languages: Hindi input or Hindi evidence uses the existing Workers AI binding with multilingual `@cf/baai/bge-m3`; English-only requests retain BGE small. English and Hindi routing guards use the same language helper on the client and server.
+- Citations display the exact PDF source page and highlight a verbatim matching quotation within a short excerpt. Retrieved-but-unverified fallback passages are labeled separately. Highlighting is in the evidence card, not a coordinate overlay on the original PDF. The model must refuse when evidence is insufficient; quote matching is not independent fact-checking.
+- UI has an animated microphone, visual activity waveform, listening/processing/speaking status, reduced-motion support and mobile layout. The waveform is state-driven, not a real microphone amplitude meter.
+
+### Voice privacy and limitations
+
+No MediaRecorder, audio storage, audio upload API, paid speech provider, or long-term voice history is added. Browser Web Speech recognition and synthesis may process microphone audio or answer text through the browser/OS vendor's remote service; the application does not control that vendor's retention policies. The separate voice checkbox is required for speech input/output. Voice consent never substitutes for AI excerpt or Wikipedia consent. Microphone is allowed only for this same-origin page; camera/geolocation remain denied, and the current CSP, request-size limits and server-side rate limit remain enabled. The microphone stops on navigation/hidden tabs and does not automatically restart.
+
+Browser support and voice quality vary; Chromium-based browsers may support speech recognition while other browsers or devices may not. Microphone denial, unavailable language voices, no speech, network errors, or blocked autoplay have a text fallback (and manual playback when available). Do not use sensitive PDFs or speak confidential information. This public demo has no user authentication, cannot guarantee model accuracy, and uses free-tier capacity; rate limits can temporarily prevent answers. There is no live telephone service or audio recording.
+
+The interaction pattern (language selection, explicit interruption and stop controls) is adapted from the author’s existing [VOICEAI text-rehearsal project](https://github.com/rajdeepnayakgit/VOICEAI); actual speech input/output uses browser Web Speech APIs, not VOICEAI's simulated script data.
+
 ### Cloudflare upgrade architecture
 
 - Browser: choosing a PDF automatically starts local parsing and immediately clears the previous document and consent. If loading fails, asking stays disabled until retry or explicit sample restore. PDF.js local parsing, candidate budget of 24 passages; longer PDFs use 16 keyword-prioritized passages plus eight distributed remaining passages.
-- Worker: BM25 lexical retrieval and semantic cosine matching independently rank all selected candidates. Reciprocal rank fusion combines rankings; an embedding failure falls back to BM25.
+- Worker: BM25 lexical retrieval and semantic cosine matching independently rank all selected candidates. Multilingual BGE-M3 is selected only for Hindi text; English-only questions retain BGE small. Reciprocal rank fusion combines rankings; an embedding failure falls back to BM25.
 - Auto mode prioritizes the uploaded PDF, with first-page context for name questions. Web search with a PDF loaded requires an explicit web request or Web only mode, plus consent. With no upload, the bundled example supports automatic routing. Auto planning (only with explicit web consent): a structured AI planner selects from two read-only tools, document search and Wikipedia. The caller uses server-owned arguments; the planner cannot supply URLs or document text to Wikipedia. Source overrides and strict boolean consent are checked server-side. Tool name, status and result count are shown; deterministic routing is the fallback. This is structured model-driven tool dispatch, not an assertion of native provider function calling.
 - Security safeguards: strict JSON and explicit boolean consent, bounded request bytes and passage metadata, same-origin requests, fail-closed rate limiting, strict citations and Wikipedia source URLs, no PDF excerpts sent for explicit web requests, browser-local parsing with file signature, page and time limits, and safe text-only rendering. The public demo has no user authentication and citation matching does not establish answer truth or eliminate prompt injection; avoid sensitive files.
-- Evaluation: `npm test` (regression suite) and `npm run eval` (deterministic offline retrieval, routing, grounding and privacy suite). Mocked model/embedding/Wikipedia outputs test the actual Worker request handler; they are not live accuracy measurements.
+- Evaluation: `npm test` (regression suite) and `npm run eval` (deterministic offline retrieval, routing, grounding and privacy suite). Mocked model/embedding/Wikipedia outputs test the actual Worker request handler; they are not live accuracy measurements. The added bilingual suite includes twelve English/Hindi questions (including cross-language PDF evidence and insufficient-evidence refusals) using deterministic vectors and mocked model output, plus source citation and permissions checks. Voice controller tests simulate permission denial, unsupported engines, live transcription, interruption, stale-event cancellation, and privacy consent; actual native speech depends on the user’s browser and device.
 
 ## Local FastAPI alternative (older implementation)
 
@@ -55,4 +72,6 @@ Reference: [Workers AI](https://developers.cloudflare.com/workers-ai/), [Render 
 
 ## Cloudflare deployment (no card alternative)
 
-The same repository also contains a Cloudflare-native implementation. Run `npm install`, `npm run build` and `npm test`. Deploy via Cloudflare Workers Builds (`npm run deploy`) using `wrangler.jsonc`; built-in Workers AI and rate-limit bindings avoid storing an AI token. The browser extracts text with PDF.js locally, and sends only short ranked passages with explicit consent per document. The source PDF is not uploaded or stored. The current demo limits PDFs to 3 MB / 25 pages, processes up to 60 passages in the browser, and sends up to 24 selected passages per question. Scanned/encrypted PDFs are not supported. The web tool searches English Wikipedia only; it is not a general web engine and cannot guarantee recent facts. It requires checkbox consent. Model citations are checked against verbatim excerpts, not independently fact-checked. The Worker regression and evaluation suites run offline; verify hosted inference separately after deployment. Keep the Cloudflare account on Workers Free; no paid plans or API tokens are needed for the intended Worker binding.
+The same repository also contains a Cloudflare-native implementation. Run `npm install`, `npm run build` and `npm test`. Deploy via Cloudflare Workers Builds (`npm run deploy`) using `wrangler.jsonc`; built-in Workers AI and rate-limit bindings avoid storing an AI token. The browser extracts text with PDF.js locally, and sends only short ranked passages with explicit consent per document. The source PDF is not uploaded or stored. The current demo limits PDFs to 3 MB / 25 pages, processes up to 60 passages in the browser, and sends up to 24 selected passages per question. Scanned/encrypted PDFs are not supported. The web tool searches English Wikipedia only (including explicitly requested Hindi queries; cross-language search results can be limited); it is not a general web engine and cannot guarantee recent facts. It requires checkbox consent. Model citations are checked against verbatim excerpts, not independently fact-checked. The Worker regression and evaluation suites run offline; verify hosted inference separately after deployment. Keep the Cloudflare account on Workers Free; no paid plans or API tokens are needed for the intended Worker binding.
+
+Voice API references: [MDN Web Speech API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API), [MDN SpeechRecognition](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition), [Cloudflare BGE-M3](https://developers.cloudflare.com/workers-ai/models/bge-m3/).

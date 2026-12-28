@@ -5,6 +5,7 @@ pdfjs.GlobalWorkerOptions.workerSrc='/static/pdf.worker.mjs';
 const $=s=>document.querySelector(s);
 const status=$('#status'),doc=$('#doc'),detail=$('#detail'),messages=$('#messages');
 let busy=false,loading=false,documentState='sample',localDocs;
+const MAX_PAGE_CHARS=24000, CHUNK_STRIDE=850;
 const selectedLanguage=()=>answerLanguage($('#language').value);
 const question=$('#question'),mic=$('#mic'),stop=$('#stopVoice'),voiceStatus=$('#voiceStatus'),voiceNotice=$('#voiceNotice'),panel=$('#voicePanel');
 const labels={idle:'Idle · तैयार',starting:'Requesting microphone…',listening:'Listening · सुन रहा है',processing:'Processing · खोज रहा है',speaking:'Speaking · बोल रहा है'};
@@ -39,7 +40,17 @@ async function request(url,options){const r=await fetch(url,options);const data=
 function elem(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
 function msg(kind,text){const e=elem('div',text,`message ${kind}`);messages.append(e);return e}
 function setDemo(){if(busy||loading)return;voice.stopAll();documentState='sample';localDocs=undefined;doc.textContent='Cedar Lab sample.pdf';detail.textContent='2 passages · bundled fictional example';$('#aiConsent').checked=false;$('#consent').checked=false;$('#file').value='';$('#uploadStatus').textContent='';messages.replaceChildren(elem('div','Sample restored. Ask a question.','message ai'));lockControls()}
-function rankLocal(q,docs){if(docs.length<=24)return docs;const ws=new Set(lexicalWords(q));const ranked=docs.map((d,i)=>({d,i,s:lexicalWords(d.text).filter(w=>w.length>2&&ws.has(w)).length})).sort((a,b)=>b.s-a.s);const selected=new Set([0,...ranked.slice(0,15).map(x=>x.i)]);const remaining=docs.map((d,i)=>i).filter(i=>!selected.has(i));for(let n=0;n<8;n++)selected.add(remaining[Math.floor(n*(remaining.length-1)/7)]);return [...selected].map(i=>docs[i])}
+function rankLocal(q,docs){
+ if(docs.length<=24)return docs;
+ const ws=[...new Set(lexicalWords(q).filter(w=>w.length>2))];
+ const rows=docs.map((d,i)=>({i,t:new Set(lexicalWords(d.text))}));
+ const weights=new Map(ws.map(w=>[w,Math.log(1+(rows.length+1)/(1+rows.filter(r=>r.t.has(w)).length))]));
+ const ranked=rows.map(r=>({i:r.i,s:ws.reduce((sum,w)=>sum+(r.t.has(w)?weights.get(w):0),0)})).sort((a,b)=>b.s-a.s);
+ const selected=new Set([0,...ranked.slice(0,15).map(x=>x.i)]);
+ const remaining=docs.map((d,i)=>i).filter(i=>!selected.has(i));
+ for(let n=0;n<8;n++)selected.add(remaining[Math.floor(n*(remaining.length-1)/7)]);
+ return [...selected].map(i=>docs[i]);
+}
 function lockControls(){for(const id of ['send','upload','reset','file','mode','aiConsent','consent','language'])$('#'+id).disabled=busy||loading;$('#send').disabled=busy||loading||documentState==='error';$('#aiConsent').disabled=busy||loading||documentState==='error';voiceUI(voiceState,voiceSupport)}
 const bodyBytes=x=>new TextEncoder().encode(JSON.stringify(x)).length;
 function renderCitation(c,verified){
@@ -95,16 +106,19 @@ async function loadSelectedPDF(){
  task=pdfjs.getDocument({data:bytes,isEvalSupported:false,disableFontFace:true,enableXfa:false,stopAtErrors:true,useWasm:false});
  const pdf=await until(task.promise,deadline);
  if(pdf.numPages>25)throw Error('Use a PDF of up to 25 pages.');
- let docs=[];
+ let docs=[],clippedPages=[],readablePages=0;
  for(let i=1;i<=pdf.numPages;i++){
   const page=await until(pdf.getPage(i),deadline);
   const c=await until(page.getTextContent(),deadline);
-  const txt=c.items.map(x=>x.str||'').join(' ').replace(/\s+/g,' ').trim().slice(0,24000);
-  for(let p=0;p<txt.length&&docs.length<60;p+=850)docs.push({name:f.name.slice(0,100),page:i,text:txt.slice(Math.max(0,p-100),p+950)});
-  page.cleanup();if(docs.length>=60)break;
+  const fullText=c.items.map(x=>x.str||'').join(' ').replace(/\s+/g,' ').trim();
+  // Bound each page independently, never discard entire later pages at a global chunk cap.
+  if(fullText.length>MAX_PAGE_CHARS)clippedPages.push(i);
+  const txt=fullText.slice(0,MAX_PAGE_CHARS);if(txt)readablePages++;
+  for(let p=0;p<txt.length;p+=CHUNK_STRIDE)docs.push({name:f.name.slice(0,100),page:i,text:txt.slice(Math.max(0,p-100),p+950)});
+  page.cleanup();
  }
  if(!docs.length)throw Error('No readable text. Scanned PDFs are not supported.');
- localDocs=docs;documentState='ready';$('#aiConsent').checked=false;doc.textContent=f.name;detail.textContent=`${docs.length} passages · extracted locally`;out.textContent='PDF loaded. Consent to AI processing before asking.';messages.replaceChildren(elem('div','New document ready. Ask a question.','message ai'));
+ localDocs=docs;documentState='ready';$('#aiConsent').checked=false;doc.textContent=f.name;detail.textContent=docs.length+' passages · extracted locally · '+readablePages+'/'+pdf.numPages+' readable pages';const warnings=[];if(clippedPages.length)warnings.push('Text limit reached on pages '+clippedPages.join(', ')+'; content beyond '+MAX_PAGE_CHARS+' characters per page is not searchable.');if(readablePages<pdf.numPages)warnings.push('Some pages have no readable text; scanned pages are not searchable.');out.textContent='PDF loaded. Consent to AI processing before asking.'+(warnings.length?' Warning: '+warnings.join(' '):'');messages.replaceChildren(elem('div',warnings.length?'Document ready with limited coverage. See the upload warning before asking.':'New document ready. Ask a question.','message ai'));
  }catch(e){documentState='error';localDocs=undefined;detail.textContent='Not loaded · retry or restore sample';out.textContent=(e.message||'Could not read PDF.')+' Asking is disabled. Retry or restore the sample.';messages.replaceChildren(elem('div','The selected PDF could not be loaded. Retry or restore the sample to continue.','message ai'))}
  finally{if(task)try{await until(task.destroy(),Date.now()+2000)}catch{}loading=false;lockControls()}
 }

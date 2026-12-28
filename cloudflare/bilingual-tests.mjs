@@ -26,13 +26,14 @@ const cases=[
  ['When does the fictional library open on Tuesday?','en',3,'पुस्तकालय मंगलवार को सुबह दस बजे खुलता है।','It opens at 10 AM on Tuesday.']
 ];
 for (const [question,language,page,quote,answer] of cases)test('Bilingual document question: '+question,async()=>{
- let generatorCalls=0;
+ let generatorCalls=0,reviewCalls=0;
  const r=await request({question,language,source:'auto',web_consent:true,ai_consent:true,documents:docs},{run:async(model,args)=>{
   if(model.includes('bge')){
    assert.equal(model,'@cf/baai/bge-m3');assert.equal(args.text[0],question);assert.equal(args.text.length,4);
    // Deterministic vectors make the expected evidence retrievable; not a model accuracy benchmark.
    return {data:[[1,0],...docs.map(d=>page===d.page?[1,0]:[0,1])]}
   }
+  if(args.messages[0].content.startsWith('You are a strict evidence entailment reviewer')){reviewCalls++;const r=JSON.parse(args.messages[1].content);assert.equal(r.answer,answer);assert.ok(r.quotes.some(c=>c.quote===quote));return {response:'{"supported":true}'}}
   generatorCalls++;const p=args.messages[0].content;
   assert.match(p,language==='hi'?/natural Hindi/:/natural English/);
   const payload=JSON.parse(args.messages[1].content);assert.equal(payload.question,question);
@@ -42,7 +43,7 @@ for (const [question,language,page,quote,answer] of cases)test('Bilingual docume
  }});
  const data=await r.json();assert.equal(r.status,200);assert.deepEqual(data.tool_calls.map(t=>t.name),['document_search']);
  if(page===null){assert.equal(data.verified,false);assert.equal(data.citations.length,0);assert.match(data.answer,language==='hi'?/पर्याप्त प्रमाण/:/enough evidence/)}
- else {assert.equal(generatorCalls,1);assert.equal(data.answer,answer);assert.equal(data.verified,true);assert.equal(data.citations[0].page,page);const c=data.citations[0];assert.equal(c.text,quote);assert.equal(c.context.slice(c.highlight_start,c.highlight_start+c.text.length),quote)}
+ else {assert.equal(generatorCalls,1);assert.equal(reviewCalls,1);assert.equal(data.answer,answer);assert.equal(data.verified,true);assert.equal(data.citations[0].page,page);const c=data.citations[0];assert.equal(c.text,quote);assert.equal(c.context.slice(c.highlight_start,c.highlight_start+c.text.length),quote)}
 });
 test('Hindi Unicode combining marks retained for lexical retrieval',()=>{
  assert.equal(hasHindi('पुस्तकालय'),true);assert.ok(lexicalWords('मंगलवार को').includes('मंगलवार'));assert.equal(lexical('पुस्तकालय मंगलवार',normalizeDocs(docs))[0].d.page,3)

@@ -71,9 +71,20 @@ async function ask(q,clearDraft=false){
  const language=selectedLanguage();
  if(documentState==='error'){msg('ai','The selected PDF is not loaded. Retry loading it or restore the sample.');return}
  const mode=$('#mode').value,webOnly=mode==='web'||(mode==='auto'&&explicitWeb(q));
- if(localDocs&&!webOnly&&!$('#aiConsent').checked){msg('ai',language==='hi'?'पहले Cloudflare AI को चुने हुए दस्तावेज़ अंश भेजने की अनुमति दें।':'Please allow selected excerpts to be processed by Cloudflare AI first.');return}
+ if(!$('#aiConsent').checked){msg('ai',language==='hi'?'पहले अपने प्रश्न और, यदि लागू हो, चुने हुए दस्तावेज़ अंश Cloudflare AI को भेजने की अनुमति दें।':'Please allow Cloudflare AI to process your question and any selected document excerpts first.');return}
  const body={question:q,language,source:mode,web_consent:$('#consent').checked,ai_consent:$('#aiConsent').checked};
- if(localDocs&&!webOnly){body.documents=[];for(const d of rankLocal(q,localDocs)){body.documents.push(d);if(bodyBytes(body)>34500)body.documents.pop()}}
+ if(localDocs&&!webOnly){
+  body.documents=[];
+  if(overviewQuestion(q)){
+   // Select evenly at the actual UTF-8 budget; never simply drop the final pages.
+   for(let count=Math.min(24,localDocs.length);count>=1;count--){
+    const candidates=representativePassages(localDocs,count);
+    body.documents=candidates;
+    if(bodyBytes(body)<=34500)break;
+    body.documents=[];
+   }
+  }else for(const d of rankLocal(q,localDocs)){body.documents.push(d);if(bodyBytes(body)>34500)body.documents.pop()}
+ }
  if(bodyBytes(body)>34500){msg('ai','Your question is too long. Please shorten it.');return}
  if(clearDraft)question.value='';
  voice.beginProcessing();busy=true;lockControls();msg('user',q);

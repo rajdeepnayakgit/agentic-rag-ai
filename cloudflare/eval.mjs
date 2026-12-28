@@ -21,7 +21,7 @@ await check('no web planner call without consent',async()=>{
 });
 await check('explicit docs mode overrides AI route',async()=>assert.deepEqual((await selectTools('news','docs',true,{})).tools,['document_search']));
 const limit={limit:async()=>({success:true})};
-function request(body,AI){const original=AI.run;AI={...AI,run:async(model,args)=>args?.messages?.[0]?.content?.startsWith('You are a strict evidence entailment reviewer')?{response:'{"supported":true}'}:original.call(AI,model,args)};return worker.fetch(new Request('https://demo.test/api/ask',{method:'POST',headers:{origin:'https://demo.test','content-type':'application/json'},body:JSON.stringify(body)}),{RATE_LIMITER:limit,AI})}
+function request(body,AI){const original=AI.run;AI={...AI,run:async(model,args)=>args?.messages?.[0]?.content?.startsWith('You are a strict evidence entailment reviewer')?{response:'{"supported":true}'}:original.call(AI,model,args)};return worker.fetch(new Request('https://demo.test/api/ask',{method:'POST',headers:{origin:'https://demo.test','content-type':'application/json'},body:JSON.stringify({ai_consent:true,...body})}),{RATE_LIMITER:limit,AI})}
 await check('API exact evidence accepted and traced',async()=>{
   const r=await request({question:'Saturday opening',source:'docs'},{run:async(model)=>{if(model.includes('bge'))throw Error('offline');return {response:'{"answer":"09:30","citations":[{"id":"d1","quote":"opens at 09:30"}]}'}}});
   const data=await r.json();assert.equal(data.verified,true);assert.equal(data.citations[0].page,1);assert.equal(data.tool_calls[0].name,'document_search');

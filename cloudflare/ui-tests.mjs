@@ -35,12 +35,12 @@ test('choosing PDF clears old consent, locks immediately, then automatically act
 test('invalid selected file clears old source and blocks asks until explicit sample restore',async()=>{
  const h=harness();await h.choose('fictional.pdf');h.get('#aiConsent').checked=true;
  await h.choose('invalid.pdf','not a PDF');assert.equal(h.get('#doc').textContent,'invalid.pdf');assert.match(h.get('#detail').textContent,/Not loaded/);assert.equal(h.get('#send').disabled,true);await h.ask('whats his name?');assert.equal(h.requests.length,0);
- h.get('#reset').onclick();assert.equal(h.get('#doc').textContent,'Cedar Lab sample.pdf');assert.equal(h.get('#send').disabled,false);await h.ask('opening hours');assert.equal(h.requests.length,1);assert.equal(h.requests[0].documents,undefined);
+ h.get('#reset').onclick();assert.equal(h.get('#doc').textContent,'Cedar Lab sample.pdf');assert.equal(h.get('#send').disabled,false);await h.ask('opening hours');assert.equal(h.requests.length,0);h.get('#aiConsent').checked=true;await h.ask('opening hours');assert.equal(h.requests.length,1);assert.equal(h.requests[0].documents,undefined);
 });
 test('retry available; no old or selected PDF sent for a consented explicit web request',async()=>{
  const h=harness();await h.choose('fictional.pdf');await h.get('#upload').onclick();assert.equal(h.requests.length,0);
- h.get('#consent').checked=true;await h.ask('Search Wikipedia for Pride and Prejudice author');
- assert.equal(h.requests.length,1);assert.equal(h.requests[0].documents,undefined);assert.equal(h.requests[0].ai_consent,false);
+ h.get('#consent').checked=true;await h.ask('Search Wikipedia for Pride and Prejudice author');assert.equal(h.requests.length,0);h.get('#aiConsent').checked=true;await h.ask('Search Wikipedia for Pride and Prejudice author');
+ assert.equal(h.requests.length,1);assert.equal(h.requests[0].documents,undefined);assert.equal(h.requests[0].ai_consent,true);
 });
 
 test('bilingual voice transcript does not post automatically, edited question observes PDF consent',async()=>{
@@ -82,4 +82,17 @@ test('broad PDF overview sends diverse page excerpts while preserving limits and
  h.get('#aiConsent').checked=true;await h.ask('whats this is about?');
  const body=h.requests[0];assert.ok(body.documents.some(d=>d.page===1));assert.ok(body.documents.some(d=>d.page===25));
  assert.ok(new Set(body.documents.map(d=>d.page)).size>=20);assert.ok(body.documents.length<=24);assert.ok(new TextEncoder().encode(JSON.stringify(body)).length<=34500);
+});
+
+test('sample and web-only typed questions do not leave the browser without AI consent',async()=>{
+ const h=harness();await h.ask('What is the opening time?');assert.equal(h.requests.length,0);
+ h.get('#mode').value='web';h.get('#consent').checked=true;await h.ask('Search Wikipedia for a test');assert.equal(h.requests.length,0);
+ h.get('#aiConsent').checked=true;await h.ask('Search Wikipedia for a test');assert.equal(h.requests.length,1);assert.equal(h.requests[0].ai_consent,true);assert.equal(h.requests[0].documents,undefined);
+});
+test('UTF-8 limited Hindi overview distributes remaining excerpts across all pages, including last page',async()=>{
+ const pages=Array.from({length:25},(_,i)=>('यह परीक्षण दस्तावेज़ का पृष्ठ है। इसमें अध्ययन और जानकारी दी गई है। ').repeat(30)+'पृष्ठ '+(i+1)+' का अंत।');
+ const h=harness(undefined,pages);await h.choose('dense-hindi.pdf');h.get('#language').value='hi';h.get('#aiConsent').checked=true;await h.ask('यह किस बारे में है?');
+ const body=h.requests[0],pg=body.documents.map(d=>d.page);
+ assert.ok(pg.includes(1));assert.ok(pg.includes(25));assert.ok(new Set(pg).size>=10);assert.ok(body.documents.length<=24);assert.ok(new TextEncoder().encode(JSON.stringify(body)).length<=34500);
+ assert.ok(pg.some(p=>p>=10&&p<=16));assert.ok(pg.some(p=>p>=20));
 });

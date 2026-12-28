@@ -106,3 +106,40 @@ test('specific missing-information question never gets an unrelated extractive o
  const d=await (await fallbackRequest('What stipend does the internship pay?','en',new Error('offline'))).json();
  assert.equal(d.verified,false);assert.ok(!d.mode.includes('Extractive overview'));
 });
+
+import {nameQuestion} from './public/static/language.mjs';
+test('person-name special handling does not capture companies, projects, cities or job names',()=>{
+ for(const q of ['What is the name of the company?',"What's the name of the project?",'What is the name of the city?','What is his company name?','इस कंपनी का नाम क्या है?','परियोजना का नाम क्या है?'])assert.equal(nameQuestion(q),false,q);
+ for(const q of ['whats his name?','What is her name?','Name of the candidate','Who is the applicant? What is the applicant name?','उसका नाम क्या है?','व्यक्ति का नाम क्या है?'])assert.equal(nameQuestion(q),true,q);
+});
+const entityDoc=[{name:'fictional-letter.pdf',page:1,text:'I am Nila Exampleton. I am applying for an internship at Example Labs. The project is called Solar Atlas.'}];
+for(const [q,answer,language] of [['What is the name of the company?','The company is Example Labs.','en'],['What is the name of the project?','The project is Solar Atlas.','en'],['इस कंपनी का नाम क्या है?','कंपनी का नाम Example Labs है।','hi']])test('entity query remains normal grounded retrieval: '+q,async()=>{
+ const r=await worker.fetch(new Request('https://demo.test/api/ask',{method:'POST',headers:{origin:'https://demo.test','content-type':'application/json'},body:JSON.stringify({source:'auto',question:q,documents:entityDoc,ai_consent:true,language,web_consent:true})}),{RATE_LIMITER:{limit:async()=>({success:true})},AI:{run:async(model,args)=>{
+   if(model.includes('bge'))throw Error('offline embeddings');
+   if(args.messages[0].content.startsWith('You are a strict evidence entailment reviewer'))return {response:'{"supported":true}'};
+   assert.doesNotMatch(args.messages[0].content,/identify the document owner/);
+   return {response:JSON.stringify({answer,citations:[{id:'d1',quote:entityDoc[0].text}]})};
+ }}});
+ const d=await r.json();assert.equal(d.answer,answer);assert.equal(d.verified,true);assert.equal(d.citations[0].page,1);assert.deepEqual(d.tool_calls.map(t=>t.name),['document_search']);
+});
+test('server requires affirmative AI consent in all modes before embeddings, generation or Wikipedia',async()=>{
+ const real=globalThis.fetch;let called=0;
+ globalThis.fetch=async()=>{called++;throw Error('Unexpected network request')};
+ try{
+  for(const source of ['auto','docs','web'])for(const consent of [undefined,false,'true',1]){
+   const r=await worker.fetch(new Request('https://demo.test/api/ask',{method:'POST',headers:{origin:'https://demo.test','content-type':'application/json'},body:JSON.stringify({question:'Synthetic test question',source,web_consent:true,ai_consent:consent})}),{RATE_LIMITER:{limit:async()=>({success:true})},AI:{run:async()=>{called++;throw Error('Unexpected AI request')}}});
+   assert.equal(r.status,400);assert.match((await r.json()).detail,/consent/i);
+  }
+  assert.equal(called,0);
+ }finally{globalThis.fetch=real}
+});
+test('numeric equivalence accepts correct clocks and lakh/crore formats while rejecting contradictory values',()=>{
+ const cases=[
+ ['4 p.m.','It closes at 16:00.',true],['4 a.m.','It closes at 16:00.',false],['4:30 p.m.','It closes at 16:00.',false],
+ ['16:00','It closes at 4 p.m.',true],['9 AM','It opens at 09:30.',false],
+ ['150000 rupees','The price is 1.5 lakh rupees.',true],['1.5 lakh rupees','The price is 150,000 rupees.',true],['१.५ लाख रुपये','The price is 150000 rupees.',true],
+ ['900 rupees','The price is 250 rupees.',false],['250000 rupees','The price is 1.5 lakh rupees.',false],['150000 rupees','The price is 1.5 crore rupees.',false],
+ ['25000000 rupees','The price is 2.5 crore rupees.',true],['10 AM','पुस्तकालय मंगलवार को सुबह दस बजे खुलता है।',true]
+ ];
+ for(const [answer,quote,pass] of cases){const ev=normalizeDocs([{name:'fixture.pdf',page:1,text:quote}]);const run=()=>verify({answer,citations:[{id:'d1',quote}]},ev);if(pass)assert.equal(run().verified,true,answer);else assert.throws(run,/Unsupported numeric claim/,answer);}
+});

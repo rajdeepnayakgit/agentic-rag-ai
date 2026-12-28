@@ -7,8 +7,15 @@ export const explicitWeb = q => /\b(?:search|check|look up|find|browse)\b.{0,45}
  /(?:खोज|ढूँढ|ढूंढ|ढूढ़|देख).{0,60}(?:वेब|इंटरनेट|ऑनलाइन|विकिपीडिया|Wikipedia)/iu.test(q);
 export const documentRelative = q => /\b(?:this|the|my|uploaded|attached)\s+(?:pdf|document|r[eé]sum[eé]|cv|file)\b|\b(?:his|her|their|its)\s+(?:name|email|phone|address|experience|education|skills|age|number|job)\b|\b(?:this person|the candidate|the applicant|the author|the owner)\b/i.test(q) ||
  /(?:इस|मेरे|मेरी|अपलोड|दिए गए|दिए गये)\s*(?:पीडीएफ|पीडीएफ़|दस्तावेज़?|फ़ाइल|फाइल|रिज़्यूमे|रिज्यूमे|PDF|CV)|(?:उसका|उसकी|उनका|उनकी|इनका|इनकी|व्यक्ति|उम्मीदवार|आवेदक).{0,32}(?:नाम|फ़ोन|फोन|ईमेल|पता|अनुभव|शिक्षा|कौशल)/iu.test(q);
-export const nameQuestion = q => (/\bname\b/i.test(q)&&/\b(?:his|her|their|candidate|applicant|owner|person|author|whose|who|what|whats)\b/i.test(q.replace(/[’']/g,''))) ||
- (/नाम/u.test(q)&&/(?:उसका|उसकी|उनका|उनकी|इनका|इनकी|व्यक्ति|उम्मीदवार|आवेदक|किसका|क्या|कौन)/u.test(q));
+// Header-priority owner lookup is only for personal-name phrasing, not companies,
+// cities, projects, or other entities mentioned in an uploaded document.
+export const nameQuestion = value => {
+ const q=String(value).normalize('NFC').toLowerCase().replace(/[’']/g,'');
+ return /\b(?:his|her|their|candidate(?:s)?|applicant(?:s)?|owner(?:s)?|person(?:s)?|author(?:s)?)\s+name\b/.test(q)||
+ /\bname\s+of\s+(?:the\s+)?(?:candidate|applicant|owner|person|author)\b/.test(q)||
+ /(?:उसका|उसकी|उनका|उनकी|इनका|इनकी|व्यक्ति का|उम्मीदवार का|आवेदक का|लेखक का)\s*नाम/u.test(q);
+};
+export const entityNameQuestion = q => /\bname\b/i.test(q)&&/\b(?:company|employer|organization|organisation|project|product|brand|business|city|school|college|university|institute|role|job|position|team|document|file|country|state)\b/i.test(q)||/नाम/u.test(q)&&/(?:कंपनी|संस्था|संगठन|परियोजना|प्रोजेक्ट|उत्पाद|शहर|कॉलेज|विश्वविद्यालय|स्थान|पद|दस्तावेज़?|फ़ाइल|फाइल)/u.test(q);
 export const fresh = q => /\b(current|latest|today|news|recent|weather)\b/i.test(q)||/(?:आज|ताज़ा|ताजा|नवीनतम|हालिया|मौसम|समाचार)/u.test(q);
 export const lexicalWords = value => String(value).normalize('NFC').toLowerCase().match(/[\p{L}\p{N}\p{M}]+/gu)||[];
 

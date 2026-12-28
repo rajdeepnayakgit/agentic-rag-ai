@@ -9,7 +9,7 @@ const docs=[
  {name:'काल्पनिक पुस्तकालय.pdf',page:3,text:'पुस्तकालय मंगलवार को सुबह दस बजे खुलता है। प्रवेश के लिए पहचान पत्र आवश्यक है।'}
 ];
 const request=(body,AI,headers={})=>worker.fetch(new Request('https://voice.example/api/ask',{
- method:'POST',headers:{origin:'https://voice.example','content-type':'application/json',...headers},body:JSON.stringify(body)
+ method:'POST',headers:{origin:'https://voice.example','content-type':'application/json',...headers},body:JSON.stringify({ai_consent:true,...body})
 }),{RATE_LIMITER:{limit:async()=>({success:true})},AI});
 const cases=[
  ['When does Maple Observatory open on Mondays?','en',1,'18:15 on Mondays','It opens at 18:15.'],

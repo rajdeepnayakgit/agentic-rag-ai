@@ -5,13 +5,13 @@ import vm from 'node:vm';
 import {createVoiceController} from './public/static/voice.mjs';
 import {answerLanguage,explicitWeb,lexicalWords} from './public/static/language.mjs';
 const source=readFileSync(new URL('./public/static/app.js',import.meta.url),'utf8').replace(/^import .*;$/gm,'');
-function harness(voicePlatform){
+function harness(voicePlatform,pages=['Nila Exampleton Software Developer']){
  const nodes=new Map(),requests=[];
  function el(){return{value:'',checked:false,disabled:false,files:[],textContent:'',children:[],append(...c){this.children.push(...c)},replaceChildren(...c){this.children=c},scrollIntoView(){},setAttribute(){}}}
  const get=id=>{if(!nodes.has(id))nodes.set(id,el());return nodes.get(id)};
  get('#mode').value='auto';get('#language').value='en';
  const pdfjs={GlobalWorkerOptions:{},getDocument:()=>({promise:Promise.resolve({
-  numPages:1,async getPage(){return {async getTextContent(){return {items:[{str:'Nila Exampleton'},{str:'Software Developer'}]}},cleanup(){}}}
+  numPages:pages.length,async getPage(i){return {async getTextContent(){return {items:[{str:pages[i-1]}]}},cleanup(){}}}
  }),async destroy(){}})};
  const ctx=vm.createContext({document:{querySelector:get,querySelectorAll:()=>[],createElement:el},pdfjs,
   createVoiceController:options=>createVoiceController({...options,platform:voicePlatform??{}}),answerLanguage,explicitWeb,lexicalWords,TextEncoder,TextDecoder,Uint8Array,Date,setTimeout,clearTimeout,fetch:async(url,opt)=>{
@@ -56,4 +56,22 @@ test('bilingual voice transcript does not post automatically, edited question ob
  await h.ask(h.get('#question').value);assert.equal(h.requests.length,0);
  h.get('#aiConsent').checked=true;await h.ask(h.get('#question').value);
  assert.equal(h.requests.length,1);assert.equal(h.requests[0].language,'hi');assert.equal(h.requests[0].documents[0].name,'voice-fictional.pdf');
+});
+
+test('dense 25-page PDFs include late-page evidence beyond the old global 60-chunk cutoff',async()=>{
+ const pages=Array.from({length:25},(_,i)=>('Page '+(i+1)+' ordinary fictional notes. ').repeat(200)+(i===24?' The unique launch code is ORCHID-908.':''));
+ const h=harness(undefined,pages);await h.choose('dense.pdf');
+ assert.match(h.get('#detail').textContent,/25\/25 readable pages/);
+ assert.ok(parseInt(h.get('#detail').textContent)>60);assert.equal(h.requests.length,0);
+ h.get('#aiConsent').checked=true;await h.ask('What is the unique launch code on the last page?');
+ const body=h.requests[0];assert.ok(body.documents.some(d=>d.page===25&&d.text.includes('ORCHID-908')));
+ assert.ok(body.documents.length<=24);assert.ok(new TextEncoder().encode(JSON.stringify(body)).length<=34500);
+});
+test('partial, overlong and textless pages have explicit coverage warnings, later pages still searchable',async()=>{
+ const h=harness(undefined,['A'.repeat(25000),'','The final location is Orion Park.']);await h.choose('partial.pdf');
+ assert.match(h.get('#detail').textContent,/2\/3 readable pages/);
+ assert.match(h.get('#uploadStatus').textContent,/Text limit reached on pages 1/);
+ assert.match(h.get('#uploadStatus').textContent,/Some pages have no readable text/);
+ h.get('#aiConsent').checked=true;await h.ask('What is the final location?');
+ assert.ok(h.requests[0].documents.some(d=>d.page===3&&d.text.includes('Orion Park')));
 });

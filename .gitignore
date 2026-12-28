@@ -10,3 +10,4 @@ node_modules/
 .wrangler/
 cloudflare/public/static/pdf.mjs
 cloudflare/public/static/pdf.worker.mjs
+cloudflare/public/static/ocr/

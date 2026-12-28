@@ -155,3 +155,31 @@ test('extractive entity fallback declines ambiguous companies and absent project
  assert.equal(extractiveEntityName('What is the name of the project?',ambiguous),null);
  assert.equal(extractiveEntityName('What is his name?',ambiguous),null);
 });
+
+import {keyPointsQuestion} from './public/static/language.mjs';
+test('short overview questions and common key-points typo route to representative excerpts',()=>{
+ for(const q of ['what is this?', "what's this?", 'give me the important poits','give me the important points','key takeaways','इस दस्तावेज़ के मुख्य बिंदु बताइए','यह क्या है?'])assert.equal(overviewQuestion(q),true,q);
+ assert.equal(keyPointsQuestion('give me the important poits'),true);
+ assert.equal(keyPointsQuestion('What is the price?'),false);
+});
+test('OCR page provenance is preserved in exact citations',()=>{
+ const input=[{name:'badge.pdf',page:1,text:'Example Academy Certificate of Completion',ocr:true}];
+ const ev=normalizeDocs(input);const d=verify({answer:'Certificate of Completion',citations:[{id:'d1',quote:'Certificate of Completion'}]},ev);
+ assert.equal(d.citations[0].ocr,true);assert.equal(d.citations[0].page,1);
+});
+test('key-points overview falls back to selected exact quotes across pages when AI fails',async()=>{
+ const documents=[{name:'notes.pdf',page:1,text:'Vector retrieval ranks candidate passages by similarity. Hybrid retrieval combines lexical and semantic signals.'},{name:'notes.pdf',page:2,text:'A reranker compares relevant passages before the answer is generated. Citation validation matches source evidence.'}];
+ const r=await worker.fetch(new Request('https://demo.test/api/ask',{method:'POST',headers:{origin:'https://demo.test','content-type':'application/json'},body:JSON.stringify({source:'auto',question:'give me the important poits',documents,ai_consent:true})}),{RATE_LIMITER:{limit:async()=>({success:true})},AI:{run:async()=>{throw Error('offline')}}});
+ const d=await r.json();assert.equal(d.verified,true);assert.match(d.mode,/Extractive key points/);assert.ok(d.citations.length>=2);assert.equal(new Set(d.citations.map(c=>c.page)).size,2);for(const c of d.citations)assert.ok(documents[c.page-1].text.includes(c.text));
+});
+test('verification-link-only PDF gives honest image-text limitation instead of pretending to know certificate details',async()=>{
+ const documents=[{name:'badge.pdf',page:1,text:'Verify this badge at https://example.invalid/badge-id'}];
+ const r=await worker.fetch(new Request('https://demo.test/api/ask',{method:'POST',headers:{origin:'https://demo.test','content-type':'application/json'},body:JSON.stringify({source:'auto',question:'what is this?',documents,ai_consent:true})}),{RATE_LIMITER:{limit:async()=>({success:true})},AI:{run:async()=>{throw Error('offline')}}});
+ const d=await r.json();assert.match(d.answer,/title and recipient are not readable/);assert.match(d.answer,/OCR/);assert.equal(d.citations[0].page,1);
+});
+
+test('image-based certificate with recovered OCR title produces exact badge overview when AI fails',async()=>{
+ const documents=[{name:'badge.pdf',page:1,ocr:true,text:'EXAMPLE ACADEMY Certificate of Completion Applied Retrieval Engineering Issued to Fictional Learner Verify this badge at https://example.invalid/badge-id'}];
+ const r=await worker.fetch(new Request('https://demo.test/api/ask',{method:'POST',headers:{origin:'https://demo.test','content-type':'application/json'},body:JSON.stringify({source:'auto',question:'what is this?',documents,ai_consent:true})}),{RATE_LIMITER:{limit:async()=>({success:true})},AI:{run:async()=>{throw Error('offline')}}});
+ const d=await r.json();assert.match(d.answer,/Applied Retrieval Engineering/);assert.match(d.mode,/Extractive badge overview/);assert.equal(d.citations[0].ocr,true);assert.equal(d.citations[0].page,1);assert.ok(documents[0].text.includes(d.citations[0].text));
+});

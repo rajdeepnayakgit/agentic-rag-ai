@@ -9,7 +9,10 @@
     "eval": "node cloudflare/eval.mjs"
   },
   "dependencies": {
-    "pdfjs-dist": "6.5.438"
+    "@tesseract.js-data/eng": "1.0.0",
+    "@tesseract.js-data/hin": "1.0.0",
+    "pdfjs-dist": "6.5.438",
+    "tesseract.js": "7.0.0"
   },
   "devDependencies": {
     "wrangler": "4.177.0"

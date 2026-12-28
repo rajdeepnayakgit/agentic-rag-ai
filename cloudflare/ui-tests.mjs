@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {createVoiceController} from './public/static/voice.mjs';
+import {chooseOCRPages,OCR_MAX_PAGES} from './public/static/local-ocr.mjs';
 import {answerLanguage,explicitWeb,lexicalWords,overviewQuestion,representativePassages} from './public/static/language.mjs';
 const source=readFileSync(new URL('./public/static/app.js',import.meta.url),'utf8').replace(/^import .*;$/gm,'');
-function harness(voicePlatform,pages=['Nila Exampleton Software Developer']){
+function harness(voicePlatform,pages=['Nila Exampleton Software Developer'],ocr=async(_,nums)=>({results:[],failed:nums})){
  const nodes=new Map(),requests=[];
  function el(){return{value:'',checked:false,disabled:false,files:[],textContent:'',children:[],append(...c){this.children.push(...c)},replaceChildren(...c){this.children=c},scrollIntoView(){},setAttribute(){}}}
  const get=id=>{if(!nodes.has(id))nodes.set(id,el());return nodes.get(id)};
@@ -14,7 +15,7 @@ function harness(voicePlatform,pages=['Nila Exampleton Software Developer']){
   numPages:pages.length,async getPage(i){return {async getTextContent(){return {items:[{str:pages[i-1]}]}},cleanup(){}}}
  }),async destroy(){}})};
  const ctx=vm.createContext({document:{querySelector:get,querySelectorAll:()=>[],createElement:el},pdfjs,
-  createVoiceController:options=>createVoiceController({...options,platform:voicePlatform??{}}),answerLanguage,explicitWeb,lexicalWords,overviewQuestion,representativePassages,TextEncoder,TextDecoder,Uint8Array,Date,setTimeout,clearTimeout,fetch:async(url,opt)=>{
+  createVoiceController:options=>createVoiceController({...options,platform:voicePlatform??{}}),answerLanguage,explicitWeb,lexicalWords,overviewQuestion,representativePassages,chooseOCRPages,OCR_MAX_PAGES,recognizeLocalPages:ocr,TextEncoder,TextDecoder,Uint8Array,Date,setTimeout,clearTimeout,fetch:async(url,opt)=>{
    if(url==='/api/status')return {ok:true,json:async()=>({model_configured:true})};
    requests.push(JSON.parse(opt.body));return {ok:true,json:async()=>({route:['Document header context'],mode:'AI answer',answer:'Nila Exampleton',citations:[]})}
   }});
@@ -95,4 +96,32 @@ test('UTF-8 limited Hindi overview distributes remaining excerpts across all pag
  const body=h.requests[0],pg=body.documents.map(d=>d.page);
  assert.ok(pg.includes(1));assert.ok(pg.includes(25));assert.ok(new Set(pg).size>=10);assert.ok(body.documents.length<=24);assert.ok(new TextEncoder().encode(JSON.stringify(body)).length<=34500);
  assert.ok(pg.some(p=>p>=10&&p<=16));assert.ok(pg.some(p=>p>=20));
+});
+
+test('image-heavy badge triggers local OCR, retains native verification text and waits for AI consent',async()=>{
+ let calls=0;
+ const h=harness(undefined,['Verify this badge at https://example.invalid/badge'],async(_,nums,opts)=>{
+  calls++;assert.deepEqual(Array.from(nums),[1]);assert.equal(opts.language,'eng+hin');
+  return {results:[{page:1,text:'EXAMPLE ACADEMY Certificate of Completion Applied Retrieval Engineering',confidence:94}],failed:[]};
+ });
+ h.get('#ocrMode').value='auto';h.get('#ocrLanguage').value='eng+hin';
+ await h.choose('image-badge.pdf');assert.equal(calls,1);assert.match(h.get('#detail').textContent,/OCR: 1 page/);assert.equal(h.requests.length,0);
+ await h.ask('what is this?');assert.equal(h.requests.length,0);
+ h.get('#aiConsent').checked=true;await h.ask('what is this?');
+ assert.equal(h.requests[0].documents[0].ocr,true);assert.equal(h.requests[0].documents[0].page,1);
+ assert.match(h.requests[0].documents[0].text,/Applied Retrieval Engineering/);assert.match(h.requests[0].documents[0].text,/Verify this badge/);
+});
+test('image-only PDF is usable after OCR; failed OCR is flagged without inventing text',async()=>{
+ const h=harness(undefined,[''],async()=>({results:[{page:1,text:'Fictional scanned course certificate',confidence:52}],failed:[]}));
+ h.get('#ocrMode').value='auto';await h.choose('scan.pdf');assert.equal(h.get('#send').disabled,false);
+ assert.match(h.get('#uploadStatus').textContent,/Low-confidence OCR/);
+ const failed=harness(undefined,[''],async(_,nums)=>({results:[],failed:nums}));
+ failed.get('#ocrMode').value='auto';await failed.choose('blank.pdf');assert.equal(failed.get('#send').disabled,true);assert.match(failed.get('#uploadStatus').textContent,/No readable text/);
+});
+test('OCR disabled for normal text PDFs unless explicitly selected; sparse page selection remains bounded',async()=>{
+ const pages=Array.from({length:25},(_,i)=>({page:i+1,text:''}));
+ assert.deepEqual(chooseOCRPages(pages,'auto'),[1,7,13,19,25]);
+ assert.deepEqual(chooseOCRPages(pages,'off'),[]);
+ assert.deepEqual(chooseOCRPages([{page:1,text:'normal readable document '.repeat(20)}],'auto'),[]);
+ assert.deepEqual(chooseOCRPages([{page:1,text:'normal readable document '.repeat(20)}],'all'),[1]);
 });

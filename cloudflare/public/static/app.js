@@ -1,5 +1,6 @@
 import * as pdfjs from './pdf.mjs';
 import {createVoiceController} from './voice.mjs';
+import {chooseOCRPages,recognizeLocalPages,OCR_MAX_PAGES} from './local-ocr.mjs';
 import {answerLanguage,explicitWeb,lexicalWords,overviewQuestion,representativePassages} from './language.mjs';
 pdfjs.GlobalWorkerOptions.workerSrc='/static/pdf.worker.mjs';
 const $=s=>document.querySelector(s);
@@ -52,10 +53,11 @@ function rankLocal(q,docs){
  for(let n=0;n<8;n++)selected.add(remaining[Math.floor(n*(remaining.length-1)/7)]);
  return [...selected].map(i=>docs[i]);
 }
-function lockControls(){for(const id of ['send','upload','reset','file','mode','aiConsent','consent','language'])$('#'+id).disabled=busy||loading;$('#send').disabled=busy||loading||documentState==='error';$('#aiConsent').disabled=busy||loading||documentState==='error';voiceUI(voiceState,voiceSupport)}
+function lockControls(){for(const id of ['send','upload','reset','file','ocrMode','ocrLanguage','mode','aiConsent','consent','language'])$('#'+id).disabled=busy||loading;$('#send').disabled=busy||loading||documentState==='error';$('#aiConsent').disabled=busy||loading||documentState==='error';voiceUI(voiceState,voiceSupport)}
 const bodyBytes=x=>new TextEncoder().encode(JSON.stringify(x)).length;
 function renderCitation(c,verified){
  const b=elem('div','','citation');b.append(elem('b',`${c.id.toUpperCase()} · ${c.name}${c.page?' · Page '+c.page:''}`));
+ if(c.ocr===true)b.append(elem('small','OCR-derived text · recognition may contain errors'));
  if(verified){
   const quote=String(c.text||''),context=typeof c.context==='string'?c.context:quote;
   const at=Number.isInteger(c.highlight_start)&&context.slice(c.highlight_start,c.highlight_start+quote.length)===quote?c.highlight_start:context.indexOf(quote);
@@ -118,19 +120,48 @@ async function loadSelectedPDF(){
  task=pdfjs.getDocument({data:bytes,isEvalSupported:false,disableFontFace:true,enableXfa:false,stopAtErrors:true,useWasm:false});
  const pdf=await until(task.promise,deadline);
  if(pdf.numPages>25)throw Error('Use a PDF of up to 25 pages.');
- let docs=[],clippedPages=[],readablePages=0;
+ const records=[];
  for(let i=1;i<=pdf.numPages;i++){
   const page=await until(pdf.getPage(i),deadline);
   const c=await until(page.getTextContent(),deadline);
-  const fullText=c.items.map(x=>x.str||'').join(' ').replace(/\s+/g,' ').trim();
-  // Bound each page independently, never discard entire later pages at a global chunk cap.
-  if(fullText.length>MAX_PAGE_CHARS)clippedPages.push(i);
-  const txt=fullText.slice(0,MAX_PAGE_CHARS);if(txt)readablePages++;
-  for(let p=0;p<txt.length;p+=CHUNK_STRIDE)docs.push({name:f.name.slice(0,100),page:i,text:txt.slice(Math.max(0,p-100),p+950)});
+  records.push({page:i,text:c.items.map(x=>x.str||'').join(' ').replace(/\s+/g,' ').trim(),ocr:false});
   page.cleanup();
  }
- if(!docs.length)throw Error('No readable text. Scanned PDFs are not supported.');
- localDocs=docs;documentState='ready';$('#aiConsent').checked=false;doc.textContent=f.name;detail.textContent=docs.length+' passages · extracted locally · '+readablePages+'/'+pdf.numPages+' readable pages';const warnings=[];if(clippedPages.length)warnings.push('Text limit reached on pages '+clippedPages.join(', ')+'; content beyond '+MAX_PAGE_CHARS+' characters per page is not searchable.');if(readablePages<pdf.numPages)warnings.push('Some pages have no readable text; scanned pages are not searchable.');out.textContent='PDF loaded. Consent to AI processing before asking.'+(warnings.length?' Warning: '+warnings.join(' '):'');messages.replaceChildren(elem('div',warnings.length?'Document ready with limited coverage. See the upload warning before asking.':'New document ready. Ask a question.','message ai'));
+ const ocrMode=$('#ocrMode').value||'off',ocrLanguage=$('#ocrLanguage').value||'eng+hin';
+ const allSparse=records.filter(r=>r.text.replace(/https?:\/\/\S+/gi,'').trim().length<120).map(r=>r.page);
+ const candidates=chooseOCRPages(records,ocrMode);let ocrCount=0,ocrFailed=[],lowConfidence=[];
+ if(candidates.length){
+  out.textContent='Running image text recognition locally…';
+  const recognized=await recognizeLocalPages(pdf,candidates,{language:ocrLanguage,onProgress:message=>{out.textContent=message}});
+  ocrFailed=recognized.failed;
+  for(const result of recognized.results){
+   const r=records.find(x=>x.page===result.page);if(!r||!result.text)continue;
+   // Keep native text, but place recognized text first for an image-heavy page.
+   // Do not duplicate the original verification link if it was recognized too.
+   const native=r.text,recognizedText=result.text;
+   r.text=recognizedText+(native&&!recognizedText.includes(native)?' '+native:'');r.ocr=true;ocrCount++;
+   if(result.confidence<65)lowConfidence.push(r.page);
+  }
+ }
+ let docs=[],clippedPages=[],readablePages=0;
+ for(const r of records){
+  if(r.text.length>MAX_PAGE_CHARS)clippedPages.push(r.page);
+  const txt=r.text.slice(0,MAX_PAGE_CHARS);if(txt)readablePages++;
+  for(let offset=0;offset<txt.length;offset+=CHUNK_STRIDE)docs.push({name:f.name.slice(0,100),page:r.page,text:txt.slice(Math.max(0,offset-100),offset+950),...(r.ocr?{ocr:true}:{})});
+ }
+ if(!docs.length)throw Error('No readable text was recovered. Enable local OCR or try a clearer PDF.');
+ localDocs=docs;documentState='ready';$('#aiConsent').checked=false;doc.textContent=f.name;
+ detail.textContent=docs.length+' passages · extracted locally · '+readablePages+'/'+pdf.numPages+' readable pages'+(ocrCount?' · OCR: '+ocrCount+' page(s)':'');
+ const warnings=[];
+ if(clippedPages.length)warnings.push('Text limit reached on pages '+clippedPages.join(', ')+'; text beyond '+MAX_PAGE_CHARS+' characters per page is not searchable.');
+ if(readablePages<pdf.numPages)warnings.push('Some pages have no readable text after extraction or OCR.');
+ if(ocrMode==='off'&&allSparse.length)warnings.push('Sparse or image-based pages detected. Enable local OCR and retry to read image text.');
+ if(ocrFailed.length)warnings.push('Local OCR could not read pages '+ocrFailed.join(', ')+'. Try a clearer PDF or OCR language.');
+ if(lowConfidence.length)warnings.push('Low-confidence OCR on pages '+lowConfidence.join(', ')+'. Verify against the original image.');
+ const requestedCount=ocrMode==='all'?pdf.numPages:ocrMode==='auto'?allSparse.length:0;
+ if(requestedCount>OCR_MAX_PAGES)warnings.push('OCR limit: '+OCR_MAX_PAGES+' image pages per PDF; other image pages may be incomplete.');
+ out.textContent='PDF loaded. Consent to AI processing before asking.'+(warnings.length?' Warning: '+warnings.join(' '):'');
+ messages.replaceChildren(elem('div',warnings.length?'Document ready with limited coverage. See the upload warning before asking.':'New document ready. Ask a question.','message ai'));
  }catch(e){documentState='error';localDocs=undefined;detail.textContent='Not loaded · retry or restore sample';out.textContent=(e.message||'Could not read PDF.')+' Asking is disabled. Retry or restore the sample.';messages.replaceChildren(elem('div','The selected PDF could not be loaded. Retry or restore the sample to continue.','message ai'))}
  finally{if(task)try{await until(task.destroy(),Date.now()+2000)}catch{}loading=false;lockControls()}
 }

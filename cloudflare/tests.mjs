@@ -143,3 +143,15 @@ test('numeric equivalence accepts correct clocks and lakh/crore formats while re
  ];
  for(const [answer,quote,pass] of cases){const ev=normalizeDocs([{name:'fixture.pdf',page:1,text:quote}]);const run=()=>verify({answer,citations:[{id:'d1',quote}]},ev);if(pass)assert.equal(run().verified,true,answer);else assert.throws(run,/Unsupported numeric claim/,answer);}
 });
+
+import {extractiveEntityName} from './worker.mjs';
+for(const [q,n,lang] of [['What is the name of the company?','Example Labs','en'],['इस कंपनी का नाम क्या है?','Example Labs','hi'],['What is the name of the project?','Solar Atlas','en']])test('explicit named entity remains answerable when generation fails: '+q,async()=>{
+ const r=await worker.fetch(new Request('https://demo.test/api/ask',{method:'POST',headers:{origin:'https://demo.test','content-type':'application/json'},body:JSON.stringify({source:'auto',question:q,documents:entityDoc,ai_consent:true,language:lang})}),{RATE_LIMITER:{limit:async()=>({success:true})},AI:{run:async()=>{throw Error('offline')}}});
+ const d=await r.json();assert.equal(d.answer,n);assert.equal(d.verified,true);assert.match(d.mode,/Extractive entity answer/);assert.ok(d.citations[0].text.includes(n));assert.equal(d.citations[0].page,1);assert.equal(d.citations[0].text,d.citations[0].context);
+});
+test('extractive entity fallback declines ambiguous companies and absent project names',()=>{
+ const ambiguous=normalizeDocs([{name:'test.pdf',page:1,text:'I am applying for an internship at Example Labs. I am applying for an internship at Fictional Systems.'}]);
+ assert.equal(extractiveEntityName('What is the name of the company?',ambiguous),null);
+ assert.equal(extractiveEntityName('What is the name of the project?',ambiguous),null);
+ assert.equal(extractiveEntityName('What is his name?',ambiguous),null);
+});

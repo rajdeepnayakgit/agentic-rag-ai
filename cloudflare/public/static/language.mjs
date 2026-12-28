@@ -21,10 +21,16 @@ export const lexicalWords = value => String(value).normalize('NFC').toLowerCase(
 
 // General document-overview questions do not have a topical retrieval keyword.
 // Match only explicit overview phrasing; do not turn specific missing facts into summaries.
+export function keyPointsQuestion(value){
+ const q=String(value).normalize('NFC').toLowerCase().replace(/[’']/g,'').replace(/[?!।.,]+/g,' ').replace(/\s+/g,' ').trim().replace(/^(?:please |can you |could you )+/,'').replace(/ please$/,'');
+ return /^(?:(?:give|tell|show) me |list |extract |what are |what r )?(?:the )?(?:important|main|key|major|essential|salient) (?:points?|poits?|ponts?|takeaways?|highlights?)(?: (?:from|of|in) (?:this|the|my|uploaded) (?:pdf|document|file|article|report))?$/.test(q)||
+ /^(?:key takeaways|key points|important points|highlights)$/.test(q)||
+ /^(?:(?:इस|यह|इसका|इसके|इसमें)\s*(?:पीडीएफ़?|pdf|दस्तावेज़?|फाइल|फ़ाइल)?\s*(?:के|का|में से)?\s*)?(?:मुख्य|महत्वपूर्ण|ज़रूरी|जरूरी)\s*(?:बिंदु|बिन्दु|बातें|बात|पॉइंट्स)(?:\s*(?:बताओ|बताइए|बताएं|दीजिए|दो|दें))?$/u.test(q);
+}
 export function overviewQuestion(value){
  const q=String(value).normalize('NFC').toLowerCase().replace(/[’']/g,'').replace(/[?!।.,]+/g,' ').replace(/\s+/g,' ').trim().replace(/^(?:please |can you |could you )+/,'').replace(/ please$/,'');
  const subject='(?:this|it|that|the (?:uploaded |attached )?(?:pdf|document|file|cover letter|resume|résumé|cv|article)|(?:this|that|my|uploaded|attached) (?:pdf|document|file|cover letter|resume|résumé|cv|article))';
- return new RegExp('^what(?:s| is| does)? '+subject+'(?: is)? about$').test(q)||
+ return keyPointsQuestion(value)||/^what(?:s| is) (?:this|it|that)$/.test(q)||new RegExp('^what(?:s| is| does)? '+subject+'(?: is)? about$').test(q)||
   new RegExp('^what(?:s| is) (?:in|inside) '+subject+'$').test(q)||
   new RegExp('^what(?:s| is) the (?:topic|subject|purpose|main idea) of '+subject+'$').test(q)||
   new RegExp('^(?:summari[sz]e|explain|describe|tell me about) '+subject+'$').test(q)||

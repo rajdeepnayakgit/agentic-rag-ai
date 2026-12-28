@@ -13,6 +13,8 @@ To test PDF upload, download [fictional Maple Observatory PDF](examples/maple-ob
 - "Do I need to reserve a ticket?" Expected: yes, page 2.
 - "How much does admission cost?" Expected: insufficient evidence.
 
+For general questions such as “What is this PDF about?”, “whats this is about?”, or “इसका सारांश बताओ”, the uploaded-document overview route selects representative page excerpts without requiring topical keywords. The summary is grounded in selected excerpts and is not an exhaustive summary of every page. Consent, evidence quotes and grounding review still apply.
+
 ## Bilingual voice assistant
 
 - Select **English (India)** or **हिन्दी (Hindi)** for recognition, generated answers, and speech playback.

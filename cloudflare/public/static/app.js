@@ -1,6 +1,6 @@
 import * as pdfjs from './pdf.mjs';
 import {createVoiceController} from './voice.mjs';
-import {answerLanguage,explicitWeb,lexicalWords} from './language.mjs';
+import {answerLanguage,explicitWeb,lexicalWords,overviewQuestion,representativePassages} from './language.mjs';
 pdfjs.GlobalWorkerOptions.workerSrc='/static/pdf.worker.mjs';
 const $=s=>document.querySelector(s);
 const status=$('#status'),doc=$('#doc'),detail=$('#detail'),messages=$('#messages');
@@ -42,6 +42,7 @@ function msg(kind,text){const e=elem('div',text,`message ${kind}`);messages.appe
 function setDemo(){if(busy||loading)return;voice.stopAll();documentState='sample';localDocs=undefined;doc.textContent='Cedar Lab sample.pdf';detail.textContent='2 passages · bundled fictional example';$('#aiConsent').checked=false;$('#consent').checked=false;$('#file').value='';$('#uploadStatus').textContent='';messages.replaceChildren(elem('div','Sample restored. Ask a question.','message ai'));lockControls()}
 function rankLocal(q,docs){
  if(docs.length<=24)return docs;
+ if(overviewQuestion(q))return representativePassages(docs,24);
  const ws=[...new Set(lexicalWords(q).filter(w=>w.length>2))];
  const rows=docs.map((d,i)=>({i,t:new Set(lexicalWords(d.text))}));
  const weights=new Map(ws.map(w=>[w,Math.log(1+(rows.length+1)/(1+rows.filter(r=>r.t.has(w)).length))]));

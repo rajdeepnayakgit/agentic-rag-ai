@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {createVoiceController} from './public/static/voice.mjs';
-import {answerLanguage,explicitWeb,lexicalWords} from './public/static/language.mjs';
+import {answerLanguage,explicitWeb,lexicalWords,overviewQuestion,representativePassages} from './public/static/language.mjs';
 const source=readFileSync(new URL('./public/static/app.js',import.meta.url),'utf8').replace(/^import .*;$/gm,'');
 function harness(voicePlatform,pages=['Nila Exampleton Software Developer']){
  const nodes=new Map(),requests=[];
@@ -14,7 +14,7 @@ function harness(voicePlatform,pages=['Nila Exampleton Software Developer']){
   numPages:pages.length,async getPage(i){return {async getTextContent(){return {items:[{str:pages[i-1]}]}},cleanup(){}}}
  }),async destroy(){}})};
  const ctx=vm.createContext({document:{querySelector:get,querySelectorAll:()=>[],createElement:el},pdfjs,
-  createVoiceController:options=>createVoiceController({...options,platform:voicePlatform??{}}),answerLanguage,explicitWeb,lexicalWords,TextEncoder,TextDecoder,Uint8Array,Date,setTimeout,clearTimeout,fetch:async(url,opt)=>{
+  createVoiceController:options=>createVoiceController({...options,platform:voicePlatform??{}}),answerLanguage,explicitWeb,lexicalWords,overviewQuestion,representativePassages,TextEncoder,TextDecoder,Uint8Array,Date,setTimeout,clearTimeout,fetch:async(url,opt)=>{
    if(url==='/api/status')return {ok:true,json:async()=>({model_configured:true})};
    requests.push(JSON.parse(opt.body));return {ok:true,json:async()=>({route:['Document header context'],mode:'AI answer',answer:'Nila Exampleton',citations:[]})}
   }});
@@ -74,4 +74,12 @@ test('partial, overlong and textless pages have explicit coverage warnings, late
  assert.match(h.get('#uploadStatus').textContent,/Some pages have no readable text/);
  h.get('#aiConsent').checked=true;await h.ask('What is the final location?');
  assert.ok(h.requests[0].documents.some(d=>d.page===3&&d.text.includes('Orion Park')));
+});
+
+test('broad PDF overview sends diverse page excerpts while preserving limits and consent',async()=>{
+ const pages=Array.from({length:25},(_,i)=>('Page '+(i+1)+' synthetic notes. ').repeat(160));
+ const h=harness(undefined,pages);await h.choose('overview.pdf');await h.ask('whats this is about?');assert.equal(h.requests.length,0);
+ h.get('#aiConsent').checked=true;await h.ask('whats this is about?');
+ const body=h.requests[0];assert.ok(body.documents.some(d=>d.page===1));assert.ok(body.documents.some(d=>d.page===25));
+ assert.ok(new Set(body.documents.map(d=>d.page)).size>=20);assert.ok(body.documents.length<=24);assert.ok(new TextEncoder().encode(JSON.stringify(body)).length<=34500);
 });

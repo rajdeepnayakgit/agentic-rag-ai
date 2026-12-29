@@ -6,6 +6,7 @@
   <title>Agentic RAG AI by Rajdeep Nayak</title>
   <meta name="description" content="Bilingual evidence-first PDF voice assistant, with verified source quotations.">
   <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/spatial.css">
 </head>
 <body>
 <header>
@@ -39,9 +40,22 @@
   </aside>
   <article>
     <div class="intro">
-      <span class="eyebrow">HYBRID SEARCH · BILINGUAL VOICE · EVIDENCE</span>
-      <h1>Ask. Listen. Verify.</h1>
-      <p>Speak or type in English or हिन्दी. Hybrid retrieval combines BM25 and semantic embeddings; cited source quotations and answer consistency are checked against evidence, not independently fact-checked.</p>
+      <div class="intro-copy">
+        <span class="eyebrow">HYBRID SEARCH · BILINGUAL VOICE · EVIDENCE</span>
+        <h1>Ask. Listen.<br><span>Verify.</span></h1>
+        <p>Speak or type in English or हिन्दी. Hybrid retrieval combines BM25 and semantic embeddings; cited source quotations and answer consistency are checked against evidence, not independently fact-checked.</p>
+        <div class="intro-tags" aria-hidden="true"><span>◈ Local PDF &amp; OCR</span><span>EN / HI Voice</span><span>↳ Source-linked</span></div>
+      </div>
+      <div class="rag-art" aria-hidden="true">
+        <div class="rag-scene">
+          <div class="rag-halo"></div><div class="rag-grid"></div><div class="rag-floor"></div>
+          <div class="rag-paper rag-paper-back"></div><div class="rag-paper rag-paper-mid"></div>
+          <div class="rag-paper rag-paper-front"><span class="paper-icon">▤</span><strong>PDF</strong><i></i><i></i><i></i><i></i></div>
+          <div class="rag-lens"><i></i></div>
+          <div class="rag-evidence"><div class="evidence-head"><span class="evidence-symbol">✳</span><div><strong>Evidence view</strong><small>Search · Retrieve · Cite</small></div></div><div class="evidence-line"></div><span class="evidence-tag">SOURCE PASSAGE</span><i></i><i class="active-line"></i><i></i><div class="evidence-bottom"><span>Page reference</span><b>↗</b></div></div>
+          <div class="rag-badge"><span>◈</span> Evidence-first</div>
+        </div>
+      </div>
     </div>
     <section class="voice-panel" id="voicePanel" aria-labelledby="voiceHeading">
       <div class="voice-top">

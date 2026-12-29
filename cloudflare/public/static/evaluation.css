@@ -29,3 +29,8 @@
 @media(max-width:530px){.evaluation-hero{grid-template-columns:1fr;min-height:0}.evaluation-hero h1{font-size:36px}.eval-scene{width:min(90%,260px);margin:auto;min-height:156px}.eval-chip{padding:9px;left:12%}.chip-b{left:31%}.chip-c{left:46%}.eval-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.eval-kpi{padding:10px}.eval-panel{padding:13px}.eval-heading{gap:8px}}
 @media(max-width:340px){.workspace-nav button{font-size:10px}.eval-kpis{grid-template-columns:1fr}.evaluation-hero h1{font-size:30px}.eval-scene{min-height:140px}}
 @media(prefers-reduced-motion:reduce){.evaluation-dashboard *,.workspace-nav button{transition:none!important;animation:none!important}}
+
+/* Keep measured monetary values on one line; nine live cards form a balanced grid. */
+#liveMetrics{grid-template-columns:repeat(3,minmax(0,1fr))}.eval-kpi .money-value{font-size:clamp(15px,2vw,25px);white-space:nowrap;overflow-wrap:normal;letter-spacing:-.05em}
+@media(max-width:760px){#liveMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:340px){#liveMetrics{grid-template-columns:1fr}}

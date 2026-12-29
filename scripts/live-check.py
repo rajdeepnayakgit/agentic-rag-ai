@@ -3,7 +3,7 @@
 Opt-in use: consumes existing Worker free-tier AI quota and respects 5 RPM.
 Never use real documents. Stops on rate/HTTP errors, without retrying.
 """
-import argparse, json, time, urllib.request, urllib.error
+import argparse, json, time, subprocess
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -19,15 +19,15 @@ results=[]
 for cid in fixture['live_sample_ids']:
     case=cases[cid]; docs=corpora[case['corpus_id']]
     body={"question":case['question'],"language":case['language'],"documents":[{k:d[k] for k in ('name','page','text')} for d in docs],"source":"docs","ai_consent":True,"web_consent":False}
-    req=urllib.request.Request(origin+'/api/ask',json.dumps(body,ensure_ascii=False).encode(),{'Origin':origin,'Content-Type':'application/json'},method='POST')
     started=time.monotonic(); response=None; status=None
+    # The public same-origin API accepts normal JSON HTTP requests. Do not
+    # use authenticated cookies, spoof browser headers, or bypass challenges.
+    payload=json.dumps(body,ensure_ascii=False).encode()
     try:
-        with urllib.request.urlopen(req,timeout=45) as r:
-            status=r.status; response=json.loads(r.read())
-    except urllib.error.HTTPError as e:
-        status=e.code
-        try: response=json.loads(e.read())
-        except Exception: pass
+        result=subprocess.run(['curl','-sS','--max-time','45','-H','Origin: '+origin,'-H','Content-Type: application/json','--data-binary','@-','--write-out','\n%{http_code}',origin+'/api/ask'],input=payload,capture_output=True,timeout=50)
+        raw, code=result.stdout.rsplit(b'\n',1);status=int(code)
+        try: response=json.loads(raw)
+        except Exception: response={'non_json_response':True}
     except Exception as e:
         response={'error_type':type(e).__name__}
     elapsed=(time.monotonic()-started)*1000

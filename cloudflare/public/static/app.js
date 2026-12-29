@@ -4,6 +4,7 @@ import {chooseOCRPages,recognizeLocalPages,OCR_MAX_PAGES} from './local-ocr.mjs'
 import {answerLanguage,explicitWeb,overviewQuestion,representativePassages} from './language.mjs';
 import {rankLocal} from './retrieval.mjs';
 import {boundedRequest} from './request.mjs';
+import {recordMonitoring} from './monitoring.mjs';
 pdfjs.GlobalWorkerOptions.workerSrc='/static/pdf.worker.mjs';
 const $=s=>document.querySelector(s);
 const status=$('#status'),doc=$('#doc'),detail=$('#detail'),messages=$('#messages');
@@ -38,6 +39,8 @@ question.oninput=()=>voice.manualEdit();
 // Stop capture/playback when the page is left or hidden, never restart automatically.
 globalThis.addEventListener?.('pagehide',()=>{voice.stopAll();activeAsk?.controller.abort()});
 document.addEventListener?.('visibilitychange',()=>{if(document.hidden)voice.stopAll()});
+// Leaving the knowledge view hides the mic/stop controls; stop voice immediately.
+$('#evaluationTab')?.addEventListener?.('click',()=>voice.stopAll());
 
 function request(url,options={},timeoutMs=45000){return boundedRequest(url,options,{timeoutMs})}
 function elem(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
@@ -82,17 +85,20 @@ async function ask(q,clearDraft=false){
  const token={controller:new AbortController()};activeAsk=token;
  voice.beginProcessing();busy=true;lockControls();msg('user',q);
  const row=msg('ai',language==='hi'?'प्रमाण खोज रहा है…':'Searching evidence…');let spoken='';
+ const started=globalThis.performance?.now?.()??Date.now();let monitorRecorded=false;
+ const elapsed=()=>Math.max(0,(globalThis.performance?.now?.()??Date.now())-started);
  try{
   const data=await request('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:token.controller.signal});
   if(activeAsk!==token)return;if(token.controller.signal.aborted)throw Object.assign(Error('Request cancelled.'),{code:'cancelled'});
+  recordMonitoring(data,{clientLatencyMs:elapsed(),status:'ok'});monitorRecorded=true;
   row.textContent='';row.append(elem('div',data.route.join(' → ')+' · '+data.mode,'route'));
   const answer=elem('p',data.answer);answer.lang=language;row.append(answer);spoken=data.answer;
   if(data.tool_calls?.length)row.append(elem('small','Plan: '+data.planner+' · '+data.tool_calls.map(t=>t.name+' ('+t.status+', '+t.results+' results)').join(' → '),'route'));
   for(const c of data.citations||[])row.append(renderCitation(c,data.verified===true));
   if(localDocs&&!webOnly&&body.documents?.length<localDocs.length)row.append(elem('small',language==='hi'?'चुने हुए '+body.documents.length+'/'+localDocs.length+' दस्तावेज़ अंशों में खोज की गई। तथ्य न मिले तो स्रोत की भाषा में प्रश्न पूछें या छोटा दस्तावेज़ खंड चुनें।':'Selected '+body.documents.length+' of '+localDocs.length+' extracted passages for this search. For missing facts, try the document’s language or a smaller PDF section.','coverage'))
   if(voice.supported.output){const play=elem('button','▶ Play answer','secondary play-answer');play.type='button';play.onclick=()=>voice.speak(data.answer,language);row.append(play)}
- }catch(e){if(activeAsk===token)row.textContent=e.code==='cancelled'?(language==='hi'?'अनुरोध रद्द किया गया। फिर से पूछ सकते हैं।':'Request cancelled. You can ask again.'):e.code==='timeout'?(language==='hi'?'समय सीमा में उत्तर नहीं मिला। फिर कोशिश करें।':'The service did not respond in time. Please retry.'):(language==='hi'?'उत्तर नहीं दे सका: ':'Unable to answer: ')+e.message}
- finally{if(activeAsk===token){activeAsk=undefined;busy=false;lockControls();voice.finishProcessing(spoken,language);row.scrollIntoView({behavior:globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'})}}
+ }catch(e){if(activeAsk===token&&!monitorRecorded)recordMonitoring(null,{clientLatencyMs:elapsed(),status:e.code==='cancelled'?'cancelled':e.code==='timeout'?'timeout':'error'});if(activeAsk===token)row.textContent=e.code==='cancelled'?(language==='hi'?'अनुरोध रद्द किया गया। फिर से पूछ सकते हैं।':'Request cancelled. You can ask again.'):e.code==='timeout'?(language==='hi'?'समय सीमा में उत्तर नहीं मिला। फिर कोशिश करें।':'The service did not respond in time. Please retry.'):(language==='hi'?'उत्तर नहीं दे सका: ':'Unable to answer: ')+e.message}
+ finally{if(activeAsk===token){activeAsk=undefined;busy=false;lockControls();voice.finishProcessing($('#knowledgeWorkspace')?.hidden?'':spoken,language);row.scrollIntoView({behavior:globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'})}}
 }
 $('#cancelAsk').onclick=()=>activeAsk?.controller.abort();
 $('#chat').onsubmit=e=>{e.preventDefault();if(busy||loading||documentState==='error')return;const q=question.value;if(q.trim().length<3){voiceNotice.textContent='Please enter a question of at least three characters.';return}ask(q,true)};

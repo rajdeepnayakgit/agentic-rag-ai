@@ -7,13 +7,19 @@
   <meta name="description" content="Bilingual evidence-first PDF voice assistant, with verified source quotations.">
   <link rel="stylesheet" href="/static/style.css">
   <link rel="stylesheet" href="/static/spatial.css">
+  <link rel="stylesheet" href="/static/evaluation.css">
 </head>
 <body>
 <header>
   <div class="brand"><span class="logo" aria-hidden="true">✳</span><div><strong>Agentic RAG AI by Rajdeep Nayak</strong><small>Evidence-first, bilingual voice assistant</small></div></div>
   <span id="status" class="pill" role="status">Checking service…</span>
 </header>
-<main>
+<nav class="workspace-nav" aria-label="Workspace views">
+  <button type="button" id="workspaceTab" aria-controls="knowledgeWorkspace" aria-pressed="true"><span aria-hidden="true">◈</span> Knowledge workspace</button>
+  <button type="button" id="evaluationTab" aria-controls="evaluationDashboard" aria-pressed="false"><span aria-hidden="true">▥</span> Evaluation &amp; monitoring</button>
+  <span class="nav-hint">Build · Measure · Verify</span>
+</nav>
+<main id="knowledgeWorkspace">
   <aside>
     <h2>Knowledge workspace</h2>
     <p>Search your document, ask a question and inspect its sources.</p>
@@ -43,7 +49,7 @@
       <div class="intro-copy">
         <span class="eyebrow">HYBRID SEARCH · BILINGUAL VOICE · EVIDENCE</span>
         <h1>Ask. Listen.<br><span>Verify.</span></h1>
-        <p>Speak or type in English or हिन्दी. Hybrid retrieval combines BM25 and semantic embeddings; cited source quotations and answer consistency are checked against evidence, not independently fact-checked.</p>
+        <p>Speak or type in English or हिन्दी. Hybrid retrieval combines BM25 and semantic embeddings with a semantic reranker; cited source quotations and answer consistency are checked against evidence, not independently fact-checked.</p>
         <div class="intro-tags" aria-hidden="true"><span>◈ Local PDF &amp; OCR</span><span>EN / HI Voice</span><span>↳ Source-linked</span></div>
       </div>
       <div class="rag-art" aria-hidden="true">
@@ -98,6 +104,37 @@
     <small class="notice">Agentic RAG AI by Rajdeep Nayak · Portfolio prototype · Free services may be unavailable or rate limited.</small>
   </article>
 </main>
+<section id="evaluationDashboard" class="evaluation-dashboard" aria-labelledby="evaluationTitle" hidden>
+  <div class="evaluation-hero">
+    <div><span class="eyebrow">MODEL OBSERVABILITY · EVIDENCE QUALITY</span><h1 id="evaluationTitle" tabindex="-1">RAG <span>Evaluation Lab</span></h1><p>Compare retrieval methods, inspect documented quality measurements and monitor the requests you make in this browser tab.</p><div class="intro-tags"><span>◈ Bilingual evaluation</span><span>Source-grounded metrics</span><span>Privacy-first telemetry</span></div></div>
+    <div class="eval-scene" aria-hidden="true"><div class="eval-base"></div><div class="eval-orbit"></div><div class="eval-chip chip-a"><small>01</small><strong>Retrieve</strong><i></i></div><div class="eval-chip chip-b"><small>02</small><strong>Rerank</strong><i></i></div><div class="eval-chip chip-c"><small>03</small><strong>Evaluate</strong><i></i></div></div>
+  </div>
+  <section class="eval-panel" aria-labelledby="benchmarkTitle">
+    <div class="eval-heading"><div><span class="eyebrow">REPRODUCIBLE BENCHMARK</span><h2 id="benchmarkTitle">Retrieval comparison</h2></div><span id="benchBadge" class="eval-badge" role="status">Not loaded</span></div>
+    <p id="benchmarkMethod">Published results from the repository’s fixed evaluation corpus. This view never runs inference or uploads your documents.</p>
+    <div id="datasetSummary" class="eval-kpis"></div>
+    <div class="eval-table-wrap"><table class="eval-table"><caption>Same evaluation corpus · higher retrieval scores are better. N/A means not measured.</caption><thead><tr><th scope="col">Method / provenance</th><th scope="col">Hit Rate@5</th><th scope="col">Recall@5</th><th scope="col">MRR</th><th scope="col">P50</th><th scope="col">P95</th></tr></thead><tbody id="retrievalRows"><tr><td colspan="6">Loading benchmark results when this view opens…</td></tr></tbody></table></div>
+    <div id="benchmarkNote" class="eval-note">The benchmark is not a guarantee that the service will retrieve all evidence in your documents.</div>
+  </section>
+  <section class="eval-panel" aria-labelledby="qualityTitle">
+    <div class="eval-heading"><div><span class="eyebrow">ANSWER QUALITY</span><h2 id="qualityTitle">Grounding &amp; safety</h2></div><span class="eval-badge">Benchmark only</span></div>
+    <div id="qualityMetrics" class="eval-kpis"></div>
+    <p id="qualityNote">Answer metrics are shown only with their evaluation provenance. Passing a mocked judge is not measured live LLM faithfulness.</p>
+    <div id="liveBenchmark" class="eval-note" hidden></div>
+  </section>
+  <section class="eval-panel" aria-labelledby="monitorTitle">
+    <div class="eval-heading"><div><span class="eyebrow">YOUR CURRENT SESSION</span><h2 id="monitorTitle">Live request monitoring</h2></div><button id="clearMonitoring" type="button" class="secondary">Clear telemetry</button></div>
+    <p>Measured from the last 50 consented question requests in this tab. No questions, answers, PDF excerpts, URLs, audio, identifiers or filenames are stored by this monitor. Closing or refreshing the tab clears it.</p>
+    <div id="liveMetrics" class="eval-kpis"></div>
+    <p id="usageNote" class="eval-note">Provider token and cost estimates are available only when the provider reports usage and a documented estimate exists. Free-tier billing may be zero; N/A is not zero.</p>
+    <div class="eval-heading"><h3>Recent request timings</h3><span class="eval-badge">Measured / tab-only</span></div>
+    <div id="latencyHistory" class="latency-history" aria-label="Recent measured request latencies"></div>
+    <div class="eval-heading"><h3>Tool execution history</h3><span class="eval-badge">No raw tool payloads</span></div>
+    <div id="toolHistory" class="tool-history"></div>
+  </section>
+  <small class="notice">Agentic RAG AI by Rajdeep Nayak · Evaluation is a bounded portfolio benchmark, not a production accuracy SLA.</small>
+</section>
 <script type="module" src="/static/app.js"></script>
+<script type="module" src="/static/evaluation.mjs"></script>
 </body>
 </html>

@@ -2,6 +2,33 @@
 
 Evidence-first bilingual AI voice and PDF knowledge assistant by Rajdeep Nayak.
 
+## Flagship evaluation and observability
+
+The existing Cloudflare application remains an evidence-first public research demo. The evaluation workspace separates **reproducible offline checks**, **measured local model inference**, and **live hosted samples**; none of these is a claim of general production accuracy or formal security certification. No paid service is required. The original voice, OCR, document consent and page citations remain part of the same application.
+
+```mermaid
+flowchart TD
+    A[Browser PDF.js + local OCR + bilingual voice] --> B[Consent + local candidate selection]
+    B --> C[Worker request validation and rate limit]
+    C --> P[Bounded tool planner]
+    P --> L[BM25 lexical ranking]
+    P --> S[BGE semantic retrieval]
+    L --> F[Reciprocal rank fusion]
+    S --> F
+    F --> R[Dedicated cross-encoder reranking / fallback]
+    P --> W[Wikipedia read-only / explicit consent]
+    R --> G[Grounded answer generator]
+    W --> G
+    G --> V[Verbatim citations + numeric checks + entailment review]
+    V --> U[Verified answer / explicit fallback or refusal]
+    U --> D[Local evaluation and monitoring workspace]
+    E[Versioned fictional bilingual benchmark] --> F
+    E --> M[Reproducible comparison reports]
+    M --> D
+```
+
+Benchmark inputs are fictional and public. Real user documents, questions, audio, private traces and provider secrets are **not** included in the benchmark or submitted to analytics. Local per-tab telemetry is bounded and does not contain question or passage text. Any unsupported metrics are shown as unavailable, not extrapolated from fixtures. The benchmark assesses the candidate-passage stage rather than the entire browser PDF preselection system; a larger document can still lose relevant evidence before retrieval, and OCR can introduce errors. Model reranking can reorder relevant evidence but cannot recover passages discarded before the reranking stage. Consult the benchmark report for exact model variants, sample sizes, thresholds, metrics and limitations.
+
 ## Live portfolio demo
 
 [Open Agentic RAG AI](https://agentic-rag-ai.rajdeepnayak201.workers.dev/).
@@ -93,3 +120,60 @@ The Cloudflare UI includes a lightweight CSS 3D evidence illustration, layered d
 Long PDFs are searched locally with exact normalized words and a small, deterministic Hindi/English retrieval vocabulary for common concepts. This improves cross-language preselection before the existing multilingual semantic and citation/grounding checks, without sending more than 24 selected excerpts or exceeding the existing request byte limit. When no topical terms match, candidates are sampled across pages. This is not full translation or full-document semantic search; uncommon phrases may still require asking in the document's language or selecting a smaller PDF section. The UI now reports selected-excerpt coverage for long documents.
 
 Network fetch and JSON parsing share a 45-second deadline (10 seconds for service status). The new Cancel request control aborts the active request, restores controls and discards late/stale responses. No automatic retry, no additional model calls, and no change to user consent, privacy, security, or free-tier services.
+
+### Reproduce flagship benchmarks
+
+The benchmark is a versioned, original fictional dataset (`cloudflare/benchmark-data.json`): 120 questions, four 12-page corpora, 64 English questions, 56 Hindi questions, 51 cross-language queries, 96 answerable questions (including 16 multi-evidence questions), 12 unanswerable and 12 adversarial prompts. Gold relevant pages and acceptable factual aliases are annotated before evaluation. No user PDFs, personal data, or credentials are included. The retrieval denominator is the 96 answerable cases; unanswerable and adversarial cases are evaluated separately for abstention/guardrails. All ranking methods use the same candidate passages, no external search, and the same evidence quarantine rules. The fixture is narrow and does not represent all documents or queries.
+
+- Hit Rate@5: fraction of answerable queries with at least one gold page in the first five results. Recall@5: mean fraction of each query's gold pages recovered. MRR@5: mean reciprocal position of the first relevant page (zero when absent from top five).
+- Dedicated cross-encoder: `@cf/baai/bge-reranker-base` receives the same authorized question and up to eight RRF candidates. Invalid/failed calls retain pre-rerank RRF order. A successful rerank supplies up to four passages to generation; exact page citations and review remain mandatory. No additional material is sent without AI consent. Hindi uses existing multilingual BGE-M3 embeddings; English-only retains BGE-small. Cross-encoder Hindi performance is measured, not assumed.
+- Answer faithfulness/relevance/hallucination are conservative reference-alias + gold-page coverage proxies, not independent LLM-as-judge or claim-by-claim human ratings. Citation accuracy requires a verbatim matching quote and gold page. Explicit refusal is separated from service/retrieval fallback. Denominators, incomplete observations and latency units are published in the JSON. P50/P95 are nearest-rank percentiles. Local retrieval latency is not end-to-end hosted response latency.
+- Worker traces are bounded tool/stage records, not hidden chain-of-thought. Tool selection is allowlisted and structured; source mode and consent override the planner. Document failures fall back to BM25/RRF, authorized Wikipedia recovery is bounded, and unverified output falls back or declines. A conservative prompt-injection heuristic can also reject legitimate security-related wording; it is defense in depth, not a guarantee. No writes, arbitrary URLs or other agents are dispatched.
+- Per-tab telemetry retains only the latest 50 submitted request metadata entries in memory. No stored question, answer, PDF text, audio, filename or raw user trace. Provider-reported usage is used when available; missing usage remains null, with partial known-call subtotals separately labeled. Estimates use Cloudflare's published per-model token rate equivalents, not billed cost. Free plan quotas remain unchanged, and no paid services are enabled. See [pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/) and [reranker schema](https://developers.cloudflare.com/workers-ai/models/bge-reranker-base/).
+
+```sh
+npm ci
+npm run build
+npm test
+npm run eval
+npm run benchmark      # 120-case offline deterministic mock; never requests AI or rewrites verified results
+python -m unittest discover -s tests -v  # requires requirements.txt + reportlab
+```
+
+CI runs regression, original deterministic checks and this offline benchmark on push and PR without a live AI binding or paid calls. Offline embeddings and generation/grounding stubs are explicitly mocked; the results only exercise ranking and guardrail plumbing.
+
+Optional real local model comparison (requires sufficient CPU, RAM and approximately 1 GB for quantized model weights; these weights are not deployed or checked in):
+
+```sh
+python -m venv .rag-eval-venv
+# Activate the venv, then:
+pip install -r cloudflare/benchmark-requirements.txt
+python cloudflare/benchmark-models.py --download
+node cloudflare/benchmark.mjs --local
+```
+
+The local adapter uses pinned public ONNX INT8 checkpoints, cached passage vectors, CLS pooling, up to 256 tokens and warm CPU inference. The same Worker thresholds, RRF and cross-encoder shortlist are exercised, but this is **not** a bit-identical measurement of Cloudflare's hosted weights, pooling or latency. Local tokenizer counts are for the nominal retrieval inputs only. The published dashboard and JSON report distinguish this actual local measurement from mocked answer outputs.
+
+For the small independently pre-registered hosted sample, the optional reproducible script uses only fictional fixtures and the existing API. It makes at most 12 ordinary consented calls (16-second minimum spacing and no retry on HTTP failure, within the current five-request/minute limit). It consumes free-tier AI quota, so run it only when budget permits; it never activates a paid service. It is not run by CI.
+
+```sh
+python scripts/live-check.py --output live-observations.json
+node cloudflare/benchmark.mjs --live live-observations.json
+```
+
+Full metrics: [published benchmark JSON](cloudflare/public/static/benchmark-results.json).
+
+### Measured local retrieval comparison (2026-12-29)
+
+All 120 cases ran on four CPU threads using the actual pinned quantized BGE models. Retrieval quality is on the same 96 answerable cases, with no missing observations. Local model initialization is excluded; repeated document embeddings are cached.
+
+| Retrieval mode | Hit Rate@5 | Recall@5 | MRR@5 | P50 ms | P95 ms |
+|---|---:|---:|---:|---:|---:|
+| BM25 only | 52.08% | 49.48% | 0.5026 | 0.125 | 1.159 |
+| Semantic only | 100.00% | 99.48% | 0.9844 | 124.031 | 357.008 |
+| Hybrid (BM25 + RRF) | 100.00% | 98.96% | 0.8858 | 124.182 | 357.138 |
+| Hybrid + semantic reranker | 98.96% | 98.44% | 0.9132 | 372.279 | 1003.143 |
+
+The cross-encoder improves hybrid MRR@5 from 0.8858 to 0.9132 (+0.0274 absolute; +3.10% relative), while Hit Rate@5 and Recall@5 slip slightly. Semantic-only is strongest on this fictional corpus; these results do not justify claiming that reranking always improves retrieval or generalizes to unseen documents. Hybrid remains useful for lexical coverage and graceful embedding failures. 231 real retrieval-model calls measured 48,312 nominal local input-token positions, including repeated cached inputs; no local generation model was run. Hosted performance and actually billed cost are distinct.
+
+The 120-case deterministic mocked answer suite exercises the complete Worker pipeline: 44 verified stub answers, 76 explicit refusals (including all 24 unanswerable/adversarial cases), zero unauthorized tool executions. Faithfulness/citation proxies on 44 asserted mock answers are 100%; relevance across 120 is 56.67%, reflecting conservative false refusals. These are **not live LLM quality rates**.

@@ -4,9 +4,10 @@
   "type": "module",
   "scripts": {
     "build": "node cloudflare/build.mjs",
-    "test": "node --test cloudflare/tests.mjs cloudflare/ui-tests.mjs cloudflare/voice-tests.mjs cloudflare/bilingual-tests.mjs",
+    "test": "node --test cloudflare/tests.mjs cloudflare/ui-tests.mjs cloudflare/voice-tests.mjs cloudflare/bilingual-tests.mjs cloudflare/backend-tests.mjs cloudflare/monitoring-tests.mjs",
     "deploy": "npm run build && wrangler deploy",
-    "eval": "node cloudflare/eval.mjs"
+    "eval": "node cloudflare/eval.mjs",
+    "benchmark": "node cloudflare/benchmark.mjs"
   },
   "dependencies": {
     "@tesseract.js-data/eng": "1.0.0",

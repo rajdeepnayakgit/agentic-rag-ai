@@ -11,3 +11,8 @@ node_modules/
 cloudflare/public/static/pdf.mjs
 cloudflare/public/static/pdf.worker.mjs
 cloudflare/public/static/ocr/
+
+# Large optional benchmark weights (never deploy or commit)
+.rag-benchmark-models/
+
+.rag-eval-venv/

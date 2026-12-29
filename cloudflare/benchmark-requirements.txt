@@ -1,0 +1,4 @@
+# Optional local CPU inference only; not installed by Worker deployment or CI.
+onnxruntime==1.23.2
+tokenizers==0.22.1
+numpy==2.6.0

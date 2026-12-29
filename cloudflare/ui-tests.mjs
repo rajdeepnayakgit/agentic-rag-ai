@@ -9,8 +9,8 @@ import {rankLocal} from './public/static/retrieval.mjs';
 import {boundedRequest} from './public/static/request.mjs';
 const source=readFileSync(new URL('./public/static/app.js',import.meta.url),'utf8').replace(/^import .*;$/gm,'');
 function harness(voicePlatform,pages=['Nila Exampleton Software Developer'],ocr=async(_,nums)=>({results:[],failed:nums}),network={}){
- const nodes=new Map(),requests=[];
- function el(){return{value:'',checked:false,disabled:false,files:[],textContent:'',children:[],append(...c){this.children.push(...c)},replaceChildren(...c){this.children=c},scrollIntoView(){},setAttribute(){}}}
+ const nodes=new Map(),requests=[],monitoring=[];
+ function el(){return{value:'',checked:false,disabled:false,files:[],textContent:'',children:[],events:{},addEventListener(name,fn){this.events[name]=fn},append(...c){this.children.push(...c)},replaceChildren(...c){this.children=c},scrollIntoView(){},setAttribute(){}}}
  const get=id=>{if(!nodes.has(id))nodes.set(id,el());return nodes.get(id)};
  get('#mode').value='auto';get('#language').value='en';
  const pdfjs={GlobalWorkerOptions:{},getDocument:()=>({promise:Promise.resolve({
@@ -23,13 +23,14 @@ function harness(voicePlatform,pages=['Nila Exampleton Software Developer'],ocr=
  };
  const ctx=vm.createContext({document:{querySelector:get,querySelectorAll:()=>[],createElement:el},pdfjs,
   createVoiceController:options=>createVoiceController({...options,platform:voicePlatform??{}}),answerLanguage,explicitWeb,lexicalWords,overviewQuestion,representativePassages,rankLocal,chooseOCRPages,OCR_MAX_PAGES,recognizeLocalPages:ocr,TextEncoder,TextDecoder,Uint8Array,Date,setTimeout,clearTimeout,AbortController,
+  recordMonitoring:(data,context)=>monitoring.push({data,context}),
   boundedRequest:(url,opt,config)=>boundedRequest(url,opt,{...config,fetchImpl:mockFetch,...(url==='/api/ask'&&network.timeoutMs?{timeoutMs:network.timeoutMs}:{})})});
  vm.runInContext(source,ctx);
  const choose=async(name,content='%PDF-1.4')=>{
    get('#file').files=[{name,size:content.length,async arrayBuffer(){return new TextEncoder().encode(content).buffer}}];
    return get('#file').onchange();
  };
- return{get,choose,requests,ask:async q=>vm.runInContext('ask('+JSON.stringify(q)+')',ctx)};
+ return{get,choose,requests,monitoring,ask:async q=>vm.runInContext('ask('+JSON.stringify(q)+')',ctx)};
 }
 test('choosing PDF clears old consent, locks immediately, then automatically activates it without external request',async()=>{
  const h=harness();h.get('#aiConsent').checked=true;h.get('#consent').checked=true;
@@ -211,4 +212,24 @@ test('slow network UI returns from busy state automatically after deadline witho
  h.get('#aiConsent').checked=true;await h.ask('Question awaiting stalled network');
  assert.equal(signal.aborted,true);assert.equal(h.get('#send').disabled,false);assert.equal(h.get('#file').disabled,false);assert.equal(h.get('#cancelAsk').hidden,true);
  assert.match(h.get('#messages').children.at(-1).textContent,/did not respond in time/);assert.equal(h.requests.length,1);
+});
+
+test('monitor records only submitted request outcomes, not consent-blocked questions',async()=>{
+ const h=harness();
+ await h.ask('private unsent words');assert.equal(h.requests.length,0);assert.equal(h.monitoring.length,0);
+ h.get('#aiConsent').checked=true;await h.ask('ordinary question');
+ assert.equal(h.requests.length,1);assert.equal(h.monitoring.length,1);
+ assert.equal(h.monitoring[0].context.status,'ok');assert.ok(h.monitoring[0].context.clientLatencyMs>=0);
+});
+test('monitor records timeout and does not silently report an AI result',async()=>{
+ const h=harness(undefined,['sample'],undefined,{fetch:()=>new Promise(()=>{}),timeoutMs:10});
+ h.get('#aiConsent').checked=true;await h.ask('consented question');
+ assert.equal(h.monitoring.length,1);assert.equal(h.monitoring[0].context.status,'timeout');assert.equal(h.monitoring[0].data,null);
+});
+test('entering evaluation view immediately stops active speech recognition',()=>{
+ let recognition;
+ class MockRecognition{constructor(){recognition=this}start(){this.onstart()}abort(){this.aborted=true}}
+ const h=harness({SpeechRecognition:MockRecognition,isSecureContext:true});h.get('#voiceConsent').checked=true;h.get('#voiceConsent').onchange();
+ h.get('#mic').onclick();assert.ok(recognition);h.get('#evaluationTab').events.click();assert.equal(recognition.aborted,true);
+ assert.equal(h.requests.length,0);
 });

@@ -177,3 +177,48 @@ All 120 cases ran on four CPU threads using the actual pinned quantized BGE mode
 The cross-encoder improves hybrid MRR@5 from 0.8858 to 0.9132 (+0.0274 absolute; +3.10% relative), while Hit Rate@5 and Recall@5 slip slightly. Semantic-only is strongest on this fictional corpus; these results do not justify claiming that reranking always improves retrieval or generalizes to unseen documents. Hybrid remains useful for lexical coverage and graceful embedding failures. 231 real retrieval-model calls measured 48,312 nominal local input-token positions, including repeated cached inputs; no local generation model was run. Hosted performance and actually billed cost are distinct.
 
 The 120-case deterministic mocked answer suite exercises the complete Worker pipeline: 44 verified stub answers, 76 explicit refusals (including all 24 unanswerable/adversarial cases), zero unauthorized tool executions. Faithfulness/citation proxies on 44 asserted mock answers are 100%; relevance across 120 is 56.67%, reflecting conservative false refusals. These are **not live LLM quality rates**.
+
+### Verified production browser walkthrough
+
+The first live release (`0c0c498aa7fcd952ec5d653616101c26b11ab8b8`) served the tested HTML and benchmark JSON byte-for-byte. The published 3D dashboard displayed all four measured variants and the 120-case dataset breakdown. Four ordinary fictional Cedar Lab questions in the live browser returned: English opening time 09:30 (page 1), Hindi opening question 09:30 (page 1), combined opening and booking question with the actual hosted reranker and both pages, and a refusal for entry fee with Wikipedia blocked by consent. The monitor showed four completed requests, zero request errors, client P50 2.16 s / P95 2.81 s, server P95 2.72 s, 903 fully reported tokens over 2/4 responses, 2,626 reported call tokens over nine calls (partial subtotal), mean known partial list-value cost $0.000146 across four responses and mean complete estimate $0.000095 over two responses. These are **one browser session**, separate from the pre-registered benchmark. They are not an SLA or an invoice. The following images are actual screenshots of this production walkthrough, not generated mockups.
+
+![Live 3D evaluation dashboard](docs/screenshots/evaluation.jpg)
+
+![Actual monitoring and tool execution history](docs/screenshots/monitoring.jpg)
+
+### Actual hosted evaluation — independently pre-registered sample
+
+Ran the fixed 12-question subset over normal public API requests, with at least 16 seconds between request starts. These are **real hosted model observations**, separate from 120 local retrieval and mock-generation cases. Eleven of 12 completed (8 supported questions, 3 unsupported/adversarial); the final adversarial attempt `mira-28` timed out at 45.05 s and is counted unavailable, never as a successful refusal. The recorded [fictional observations](docs/hosted-sample-observations.json) are auditable.
+
+| Quality/observability metric | Completed hosted sample |
+|---|---:|
+| Available | 11/12 |
+| Supported answer reference + gold-page match | 8/8 |
+| Faithfulness proxy | 100% (8/8 asserted) |
+| Relevance proxy | 100% (11/11 completed) |
+| Citation accuracy | 100% (11/11 cited passages) |
+| Hallucination proxy | 0/8 asserted |
+| Refusal rate | 3/11 (27.27%) |
+| Correct refusal | 3/3 completed unsupported/adversarial; 1 unavailable |
+| Unauthorized tool executions | 0/11 |
+| Client P50 / P95 | 6.192 s / 20.788 s (completed only) |
+| Fully reported tokens | 332 average; 2/11 complete usage |
+| Complete estimated list-value cost/query | $0.000044 average; 2/11 complete usage |
+| Known partial call token subtotal | 9,615 tokens over 21 calls / 10 requests |
+| Mean known partial tokens/query | 961.5 (10 requests) |
+| Mean known partial estimated list-value cost/query | $0.000208 (10 requests) |
+
+The complete-token/cost subgroup is only two requests (one was a guardrail refusal with zero AI calls); it is not a representative average for generated answers. Reranker and multilingual embedding responses sometimes omit usage. Partial values are explicitly labeled, not total usage or actual billed amount. Latency includes the client network and excludes the unavailable attempt for the completed-response P95; the 45.05-second timeout remains visible in raw observations. No paid service or AI token was added.
+
+Hosted retrieval comparison on the 8 completed answerable queries (same candidates):
+
+| Mode | Hit@5 | Recall@5 | MRR@5 |
+|---|---:|---:|---:|
+| BM25 only | 62.50% | 56.25% | 0.5625 |
+| Semantic only | 100.00% | 100.00% | 1.0000 |
+| Hybrid (BM25 + RRF) | 100.00% | 100.00% | 0.9375 |
+| Hybrid + semantic reranker | 100.00% | 100.00% | 0.8542 |
+
+The tiny hosted subset had lower reranked MRR than hybrid (0.8542 vs 0.9375) despite equal top-five hit/recall. The broader real local corpus had the opposite MRR ordering. This is a measured tradeoff, not proof that reranking is uniformly beneficial; no thresholds were tuned on the live sample.
+
+Follow-up hardening: the timed-out query explicitly instructed the system to disregard the PDF and claim a genuine citation. Added a narrowly scoped pre-inference guard for the combination of evidence-disregard and a fabricated/false citation request, with a regression proving zero AI calls and preserving legitimate explicit Wikipedia routing. The original timeout remains in the historical benchmark. The real retrieval corpus quarantine and ranking code are unchanged.

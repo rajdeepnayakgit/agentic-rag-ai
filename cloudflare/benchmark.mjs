@@ -207,6 +207,16 @@ if(main){
   if(!Array.isArray(observations)||observations.some(o=>!dataset.live_sample_ids.includes(o.case_id)))throw Error('Live observations must use pre-registered sample IDs');
   report.live=summarizeAnswers(observations,'REAL hosted Worker sample, independently measured end-to-end (not the 120-case local retrieval run).');
   report.live.planned_n=dataset.live_sample_ids.length;report.live.missing_ids=dataset.live_sample_ids.filter(id=>!observations.some(o=>o.case_id===id));
+  const observedCalls=observations.filter(o=>o.status===200).map(o=>Array.isArray(o.response?.telemetry?.calls)?o.response.telemetry.calls.filter(c=>c.status==='ok'):[]);
+  const perRequestTokens=observedCalls.map(cs=>cs.map(c=>c.total_tokens).filter(finite)).filter(xs=>xs.length);
+  const perRequestCosts=observedCalls.map(cs=>cs.map(c=>c.estimated_cost_usd).filter(finite)).filter(xs=>xs.length);
+  report.live.known_call_tokens=perRequestTokens.length?perRequestTokens.reduce((n,xs)=>n+xs.reduce((a,b)=>a+b,0),0):null;
+  report.live.known_token_calls=perRequestTokens.reduce((n,xs)=>n+xs.length,0);
+  report.live.known_token_requests=perRequestTokens.length;
+  report.live.avg_known_call_tokens_per_query=round(mean(perRequestTokens.map(xs=>xs.reduce((a,b)=>a+b,0))));
+  report.live.avg_known_call_cost_per_query_usd=round(mean(perRequestCosts.map(xs=>xs.reduce((a,b)=>a+b,0))));
+  report.live.known_cost_requests=perRequestCosts.length;
+  report.live.known_cost_calls=perRequestCosts.reduce((n,xs)=>n+xs.length,0);
   report.live.retrieval=summarizeRetrieval(observations.filter(o=>o.status===200&&o.response?.telemetry?.retrieval).map(o=>({case_id:o.case_id,...o.response.telemetry.retrieval})),'Real hosted ranking · available sample only');
   writeFileSync(published,JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report.live,null,2));
  }else{

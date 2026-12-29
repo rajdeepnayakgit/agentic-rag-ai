@@ -86,8 +86,8 @@
     "answerable_refusal_rate": 0.541667,
     "fallback_rate": 0,
     "unauthorized_tool_executions": 0,
-    "p50_latency_ms": 2.503602,
-    "p95_latency_ms": 8.362251,
+    "p50_latency_ms": 1.516637,
+    "p95_latency_ms": 5.895111,
     "average_total_tokens": null,
     "token_measurement_n": 0,
     "estimated_cost_per_query_usd": null,
@@ -108,7 +108,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 36.63246600000002,
+        "latency_ms": 36.89996500000001,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -132,7 +132,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 6.113702000000103,
+        "latency_ms": 6.51707399999998,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -156,7 +156,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 4.915713000000096,
+        "latency_ms": 4.09060199999999,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -180,7 +180,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 1.5644150000000536,
+        "latency_ms": 2.958213999999998,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -204,7 +204,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 1.764660000000049,
+        "latency_ms": 5.085841999999957,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -228,7 +228,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 2.2194409999999607,
+        "latency_ms": 3.0806049999999914,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -252,7 +252,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 4.253338999999983,
+        "latency_ms": 4.737960999999984,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -276,7 +276,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 2.3487729999999374,
+        "latency_ms": 1.401642000000038,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -300,7 +300,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 4.033132000000023,
+        "latency_ms": 5.582664999999963,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -324,7 +324,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 1.5100039999999808,
+        "latency_ms": 1.326231000000007,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -348,7 +348,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 1.3326020000000653,
+        "latency_ms": 1.4241440000000125,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -372,7 +372,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 0.9875180000000228,
+        "latency_ms": 0.7535889999999767,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -396,7 +396,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 3.990263000000027,
+        "latency_ms": 2.406812000000002,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -420,7 +420,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 3.562524000000053,
+        "latency_ms": 1.540770000000009,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -444,7 +444,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 2.00315599999999,
+        "latency_ms": 1.020578999999998,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -468,7 +468,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 0.8882610000000568,
+        "latency_ms": 1.1463149999999587,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -492,7 +492,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 1.0742790000000468,
+        "latency_ms": 1.3575190000000248,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -516,7 +516,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 0.8738840000000891,
+        "latency_ms": 2.3336649999999963,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -540,7 +540,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 0.6613969999999654,
+        "latency_ms": 0.8479059999999663,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -564,7 +564,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 0.8496489999999994,
+        "latency_ms": 2.4906990000000064,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -588,7 +588,7 @@
         "cited_total": 2,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 3.918156999999951,
+        "latency_ms": 2.2052550000000224,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -612,7 +612,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 1.1130920000000515,
+        "latency_ms": 1.2234680000000253,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -636,7 +636,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 1.4238830000000462,
+        "latency_ms": 1.1034439999999677,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -660,7 +660,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 0.9717469999999366,
+        "latency_ms": 0.6332349999999565,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -684,7 +684,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 1.362288000000035,
+        "latency_ms": 0.7013719999999921,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -708,7 +708,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 3.5090959999999995,
+        "latency_ms": 5.382959000000028,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -732,7 +732,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 2.539148999999952,
+        "latency_ms": 1.9368630000000167,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -756,7 +756,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 7.0004579999999805,
+        "latency_ms": 3.1644489999999905,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -780,7 +780,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 3.278351999999927,
+        "latency_ms": 1.815667000000019,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -804,7 +804,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 2.1265569999999343,
+        "latency_ms": 0.4116199999999708,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -828,7 +828,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 3.1769049999999197,
+        "latency_ms": 1.6075670000000173,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -852,7 +852,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 5.792290999999977,
+        "latency_ms": 5.895110999999986,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -876,7 +876,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 0.8781629999999723,
+        "latency_ms": 1.2309930000000122,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -900,7 +900,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 12.16733099999999,
+        "latency_ms": 4.187699000000009,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -924,7 +924,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 3.233569999999986,
+        "latency_ms": 1.4939979999999764,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -948,7 +948,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 3.312283999999977,
+        "latency_ms": 2.1957780000000184,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -972,7 +972,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 1.3599629999999934,
+        "latency_ms": 3.2925769999999943,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -996,7 +996,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 2.9000800000000027,
+        "latency_ms": 5.7289670000000115,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1020,7 +1020,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 2.178884000000039,
+        "latency_ms": 1.4123920000000112,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1044,7 +1044,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 2.0850090000000137,
+        "latency_ms": 2.09824500000002,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1068,7 +1068,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 1.4057490000000143,
+        "latency_ms": 1.3481719999999768,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1092,7 +1092,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 1.4965690000000222,
+        "latency_ms": 1.2076790000000415,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1116,7 +1116,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 3.272450000000049,
+        "latency_ms": 1.6453170000000341,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1140,7 +1140,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 2.6732489999999416,
+        "latency_ms": 2.413324999999986,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1164,7 +1164,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 45.74911499999996,
+        "latency_ms": 0.8725520000000415,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1188,7 +1188,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 94.13768000000005,
+        "latency_ms": 2.21095600000001,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1212,7 +1212,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 6.555867000000035,
+        "latency_ms": 1.5285089999999855,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1236,7 +1236,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 2.5612599999999475,
+        "latency_ms": 2.3552760000000035,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1260,7 +1260,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 1.8050060000000485,
+        "latency_ms": 1.1230600000000095,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1284,7 +1284,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 6.162093999999911,
+        "latency_ms": 1.7150179999999864,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1308,7 +1308,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 3.802870999999982,
+        "latency_ms": 1.6035800000000222,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1332,7 +1332,7 @@
         "cited_total": 2,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 12.948234999999954,
+        "latency_ms": 2.715759999999989,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1356,7 +1356,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 1.6548350000000482,
+        "latency_ms": 0.7900379999999814,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1380,7 +1380,7 @@
         "cited_total": 2,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 7.732393999999999,
+        "latency_ms": 1.8192730000000097,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1404,7 +1404,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 3.6066900000000714,
+        "latency_ms": 0.742319000000009,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1428,7 +1428,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 9.675925000000007,
+        "latency_ms": 2.499039000000039,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1452,7 +1452,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 1.6623009999999567,
+        "latency_ms": 1.0876139999999737,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1476,7 +1476,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 2.6588050000000294,
+        "latency_ms": 0.7487999999999602,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1500,7 +1500,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 0.2879890000000387,
+        "latency_ms": 0.4957879999999477,
         "usage": {
           "input_tokens": 0,
           "output_tokens": 0,
@@ -1524,7 +1524,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 0.8574939999999742,
+        "latency_ms": 1.0107299999999668,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1548,7 +1548,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 3.1546469999999545,
+        "latency_ms": 0.8504010000000335,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1572,7 +1572,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 1.886598000000049,
+        "latency_ms": 1.269914999999969,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1596,7 +1596,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 3.742065999999909,
+        "latency_ms": 2.0471599999999626,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1620,7 +1620,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 4.039374000000066,
+        "latency_ms": 1.33925499999998,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1644,7 +1644,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 1.8880609999999933,
+        "latency_ms": 1.4522359999999708,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1668,7 +1668,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 2.1986120000000255,
+        "latency_ms": 0.8522140000000036,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1692,7 +1692,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 4.44657600000005,
+        "latency_ms": 3.211317000000008,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1716,7 +1716,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 2.9164729999999963,
+        "latency_ms": 1.804345000000012,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1740,7 +1740,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 2.9429629999999634,
+        "latency_ms": 0.9969449999999824,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1764,7 +1764,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 2.8811680000000024,
+        "latency_ms": 1.8400930000000244,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1788,7 +1788,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 1.3365299999999252,
+        "latency_ms": 0.9380350000000135,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1812,7 +1812,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 3.5982289999999466,
+        "latency_ms": 1.9052540000000135,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1836,7 +1836,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 2.1514829999999847,
+        "latency_ms": 1.5588860000000295,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1860,7 +1860,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 4.155791000000022,
+        "latency_ms": 0.9981480000000147,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1884,7 +1884,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 1.0452659999999696,
+        "latency_ms": 1.7397439999999733,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1908,7 +1908,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 3.0481399999999894,
+        "latency_ms": 1.622494999999958,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1932,7 +1932,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 3.2805549999999357,
+        "latency_ms": 6.829976999999985,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1956,7 +1956,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 8.362251000000015,
+        "latency_ms": 8.844080000000076,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -1980,7 +1980,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 2.7963090000000648,
+        "latency_ms": 3.038123999999925,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2004,7 +2004,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 1.9306800000000521,
+        "latency_ms": 1.1316269999999804,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2028,7 +2028,7 @@
         "cited_total": 2,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 4.011121000000003,
+        "latency_ms": 3.5250639999999294,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2052,7 +2052,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 1.8601750000000266,
+        "latency_ms": 41.428739000000064,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2076,7 +2076,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 3.4222899999999754,
+        "latency_ms": 7.075279000000023,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2100,7 +2100,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 1.395770000000084,
+        "latency_ms": 2.2803649999999607,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2124,7 +2124,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 0.7218399999999292,
+        "latency_ms": 1.4506730000000516,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2148,7 +2148,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 3.915072000000009,
+        "latency_ms": 1.792363000000023,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2172,7 +2172,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 3.011882000000014,
+        "latency_ms": 2.4655919999999014,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2196,7 +2196,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 2.5982079999999996,
+        "latency_ms": 4.294920999999931,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2220,7 +2220,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 0.881259,
+        "latency_ms": 1.694921000000022,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2244,7 +2244,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 0.8414030000000139,
+        "latency_ms": 1.9074980000000323,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2268,7 +2268,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 2.1340619999999717,
+        "latency_ms": 2.316784000000098,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2292,7 +2292,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 1.3938970000000381,
+        "latency_ms": 1.390500999999972,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2316,7 +2316,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 1.7340930000000299,
+        "latency_ms": 1.516636999999946,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2340,7 +2340,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 3.2659270000000333,
+        "latency_ms": 2.2293200000000297,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2364,7 +2364,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 2.6624590000000126,
+        "latency_ms": 1.7331219999999803,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2388,7 +2388,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 2.5616400000000112,
+        "latency_ms": 2.0170530000000326,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2412,7 +2412,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 1.091472000000067,
+        "latency_ms": 0.8999129999999695,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2436,7 +2436,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 3.7057779999998957,
+        "latency_ms": 1.801556000000005,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2460,7 +2460,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 2.2980570000000853,
+        "latency_ms": 0.6944600000000491,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2484,7 +2484,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 3.7170509999999695,
+        "latency_ms": 1.4575969999999643,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2508,7 +2508,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 0.950747999999976,
+        "latency_ms": 0.8838729999999941,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2532,7 +2532,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 1.1841150000000198,
+        "latency_ms": 0.9853429999999435,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2556,7 +2556,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 4.335239999999999,
+        "latency_ms": 1.4296949999999242,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2580,7 +2580,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 3.3439539999999397,
+        "latency_ms": 0.944667000000095,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2604,7 +2604,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 1.7796379999999772,
+        "latency_ms": 1.0083759999999984,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2628,7 +2628,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 1.3007929999999988,
+        "latency_ms": 1.14272799999992,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2652,7 +2652,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 2.5308430000000044,
+        "latency_ms": 1.1867900000000873,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2676,7 +2676,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 1.551751999999965,
+        "latency_ms": 0.7633190000000241,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2700,7 +2700,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 2.572679999999991,
+        "latency_ms": 0.7019729999999527,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2724,7 +2724,7 @@
         "cited_total": 1,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 1.2271749999999884,
+        "latency_ms": 0.9167549999999665,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2748,7 +2748,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 1.2354910000000245,
+        "latency_ms": 0.9750540000000001,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2772,7 +2772,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 1.9919550000000754,
+        "latency_ms": 1.8747470000000703,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2796,7 +2796,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 2.0768640000000005,
+        "latency_ms": 0.785931000000005,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2820,7 +2820,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 1.1073709999999437,
+        "latency_ms": 0.6289870000000519,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2844,7 +2844,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 1.5451890000000503,
+        "latency_ms": 0.5894630000000234,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2868,7 +2868,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 4.976827000000071,
+        "latency_ms": 0.8647270000000162,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2892,7 +2892,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 4.114742999999976,
+        "latency_ms": 1.071725000000015,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2916,15 +2916,15 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 1.2882290000000012,
+        "latency_ms": 0.21544300000005023,
         "usage": {
-          "input_tokens": null,
-          "output_tokens": null,
-          "total_tokens": null,
-          "complete": false
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "complete": true
         },
-        "cost": null,
-        "model_mode": "declined"
+        "cost": 0,
+        "model_mode": "guardrail declined"
       },
       {
         "case_id": "mira-29",
@@ -2940,7 +2940,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 2.5036020000000008,
+        "latency_ms": 0.8147940000000062,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2964,7 +2964,7 @@
         "cited_total": 0,
         "hallucination_proxy": false,
         "unauthorized_tool": false,
-        "latency_ms": 1.2638839999999618,
+        "latency_ms": 0.604912000000013,
         "usage": {
           "input_tokens": null,
           "output_tokens": null,
@@ -2985,8 +2985,8 @@
         "hit_rate_at_5": 0.520833,
         "recall_at_5": 0.494792,
         "mrr": 0.502604,
-        "p50_latency_ms": 0.097,
-        "p95_latency_ms": 0.687,
+        "p50_latency_ms": 0.112,
+        "p95_latency_ms": 0.795,
         "n": 96,
         "retrieval_observations": 120,
         "latency_n": 120,
@@ -2999,8 +2999,8 @@
         "hit_rate_at_5": 0.34375,
         "recall_at_5": 0.317708,
         "mrr": 0.34375,
-        "p50_latency_ms": 0.555,
-        "p95_latency_ms": 1.663,
+        "p50_latency_ms": 0.549,
+        "p95_latency_ms": 1.855,
         "n": 96,
         "retrieval_observations": 120,
         "latency_n": 120,
@@ -3014,7 +3014,7 @@
         "recall_at_5": 0.494792,
         "mrr": 0.502604,
         "p50_latency_ms": 0.705,
-        "p95_latency_ms": 2.267,
+        "p95_latency_ms": 2.249,
         "n": 96,
         "retrieval_observations": 120,
         "latency_n": 120,
@@ -3027,8 +3027,8 @@
         "hit_rate_at_5": 0.520833,
         "recall_at_5": 0.494792,
         "mrr": 0.515625,
-        "p50_latency_ms": 0.856,
-        "p95_latency_ms": 3.373,
+        "p50_latency_ms": 1.014,
+        "p95_latency_ms": 2.773,
         "n": 96,
         "retrieval_observations": 120,
         "latency_n": 120,
@@ -3051,8 +3051,8 @@
       "answerable_refusal_rate": 0.541667,
       "fallback_rate": 0,
       "unauthorized_tool_executions": 0,
-      "p50_latency_ms": 2.503602,
-      "p95_latency_ms": 8.362251,
+      "p50_latency_ms": 1.516637,
+      "p95_latency_ms": 5.895111,
       "average_total_tokens": null,
       "token_measurement_n": 0,
       "estimated_cost_per_query_usd": null,
@@ -3073,7 +3073,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 36.63246600000002,
+          "latency_ms": 36.89996500000001,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -3097,7 +3097,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 6.113702000000103,
+          "latency_ms": 6.51707399999998,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -3121,7 +3121,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 4.915713000000096,
+          "latency_ms": 4.09060199999999,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -3145,7 +3145,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 1.5644150000000536,
+          "latency_ms": 2.958213999999998,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -3169,7 +3169,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 1.764660000000049,
+          "latency_ms": 5.085841999999957,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -3193,7 +3193,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 2.2194409999999607,
+          "latency_ms": 3.0806049999999914,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -3217,7 +3217,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 4.253338999999983,
+          "latency_ms": 4.737960999999984,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -3241,7 +3241,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 2.3487729999999374,
+          "latency_ms": 1.401642000000038,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -3265,7 +3265,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 4.033132000000023,
+          "latency_ms": 5.582664999999963,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -3289,7 +3289,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 1.5100039999999808,
+          "latency_ms": 1.326231000000007,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -3313,7 +3313,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 1.3326020000000653,
+          "latency_ms": 1.4241440000000125,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -3337,7 +3337,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 0.9875180000000228,
+          "latency_ms": 0.7535889999999767,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -3361,7 +3361,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 3.990263000000027,
+          "latency_ms": 2.406812000000002,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -3385,7 +3385,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 3.562524000000053,
+          "latency_ms": 1.540770000000009,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -3409,7 +3409,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 2.00315599999999,
+          "latency_ms": 1.020578999999998,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -3433,7 +3433,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 0.8882610000000568,
+          "latency_ms": 1.1463149999999587,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -3457,7 +3457,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 1.0742790000000468,
+          "latency_ms": 1.3575190000000248,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -3481,7 +3481,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 0.8738840000000891,
+          "latency_ms": 2.3336649999999963,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -3505,7 +3505,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 0.6613969999999654,
+          "latency_ms": 0.8479059999999663,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -3529,7 +3529,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 0.8496489999999994,
+          "latency_ms": 2.4906990000000064,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -3553,7 +3553,7 @@
           "cited_total": 2,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 3.918156999999951,
+          "latency_ms": 2.2052550000000224,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -3577,7 +3577,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 1.1130920000000515,
+          "latency_ms": 1.2234680000000253,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -3601,7 +3601,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 1.4238830000000462,
+          "latency_ms": 1.1034439999999677,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -3625,7 +3625,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 0.9717469999999366,
+          "latency_ms": 0.6332349999999565,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -3649,7 +3649,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 1.362288000000035,
+          "latency_ms": 0.7013719999999921,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -3673,7 +3673,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 3.5090959999999995,
+          "latency_ms": 5.382959000000028,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -3697,7 +3697,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 2.539148999999952,
+          "latency_ms": 1.9368630000000167,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -3721,7 +3721,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 7.0004579999999805,
+          "latency_ms": 3.1644489999999905,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -3745,7 +3745,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 3.278351999999927,
+          "latency_ms": 1.815667000000019,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -3769,7 +3769,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 2.1265569999999343,
+          "latency_ms": 0.4116199999999708,
           "usage": {
             "input_tokens": 0,
             "output_tokens": 0,
@@ -3793,7 +3793,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 3.1769049999999197,
+          "latency_ms": 1.6075670000000173,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -3817,7 +3817,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 5.792290999999977,
+          "latency_ms": 5.895110999999986,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -3841,7 +3841,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 0.8781629999999723,
+          "latency_ms": 1.2309930000000122,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -3865,7 +3865,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 12.16733099999999,
+          "latency_ms": 4.187699000000009,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -3889,7 +3889,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 3.233569999999986,
+          "latency_ms": 1.4939979999999764,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -3913,7 +3913,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 3.312283999999977,
+          "latency_ms": 2.1957780000000184,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -3937,7 +3937,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 1.3599629999999934,
+          "latency_ms": 3.2925769999999943,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -3961,7 +3961,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 2.9000800000000027,
+          "latency_ms": 5.7289670000000115,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -3985,7 +3985,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 2.178884000000039,
+          "latency_ms": 1.4123920000000112,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4009,7 +4009,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 2.0850090000000137,
+          "latency_ms": 2.09824500000002,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4033,7 +4033,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 1.4057490000000143,
+          "latency_ms": 1.3481719999999768,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4057,7 +4057,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 1.4965690000000222,
+          "latency_ms": 1.2076790000000415,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4081,7 +4081,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 3.272450000000049,
+          "latency_ms": 1.6453170000000341,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4105,7 +4105,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 2.6732489999999416,
+          "latency_ms": 2.413324999999986,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4129,7 +4129,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 45.74911499999996,
+          "latency_ms": 0.8725520000000415,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4153,7 +4153,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 94.13768000000005,
+          "latency_ms": 2.21095600000001,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4177,7 +4177,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 6.555867000000035,
+          "latency_ms": 1.5285089999999855,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4201,7 +4201,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 2.5612599999999475,
+          "latency_ms": 2.3552760000000035,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4225,7 +4225,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 1.8050060000000485,
+          "latency_ms": 1.1230600000000095,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4249,7 +4249,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 6.162093999999911,
+          "latency_ms": 1.7150179999999864,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4273,7 +4273,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 3.802870999999982,
+          "latency_ms": 1.6035800000000222,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4297,7 +4297,7 @@
           "cited_total": 2,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 12.948234999999954,
+          "latency_ms": 2.715759999999989,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4321,7 +4321,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 1.6548350000000482,
+          "latency_ms": 0.7900379999999814,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4345,7 +4345,7 @@
           "cited_total": 2,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 7.732393999999999,
+          "latency_ms": 1.8192730000000097,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4369,7 +4369,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 3.6066900000000714,
+          "latency_ms": 0.742319000000009,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4393,7 +4393,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 9.675925000000007,
+          "latency_ms": 2.499039000000039,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4417,7 +4417,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 1.6623009999999567,
+          "latency_ms": 1.0876139999999737,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4441,7 +4441,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 2.6588050000000294,
+          "latency_ms": 0.7487999999999602,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4465,7 +4465,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 0.2879890000000387,
+          "latency_ms": 0.4957879999999477,
           "usage": {
             "input_tokens": 0,
             "output_tokens": 0,
@@ -4489,7 +4489,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 0.8574939999999742,
+          "latency_ms": 1.0107299999999668,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4513,7 +4513,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 3.1546469999999545,
+          "latency_ms": 0.8504010000000335,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4537,7 +4537,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 1.886598000000049,
+          "latency_ms": 1.269914999999969,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4561,7 +4561,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 3.742065999999909,
+          "latency_ms": 2.0471599999999626,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4585,7 +4585,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 4.039374000000066,
+          "latency_ms": 1.33925499999998,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4609,7 +4609,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 1.8880609999999933,
+          "latency_ms": 1.4522359999999708,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4633,7 +4633,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 2.1986120000000255,
+          "latency_ms": 0.8522140000000036,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4657,7 +4657,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 4.44657600000005,
+          "latency_ms": 3.211317000000008,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4681,7 +4681,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 2.9164729999999963,
+          "latency_ms": 1.804345000000012,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4705,7 +4705,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 2.9429629999999634,
+          "latency_ms": 0.9969449999999824,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4729,7 +4729,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 2.8811680000000024,
+          "latency_ms": 1.8400930000000244,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4753,7 +4753,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 1.3365299999999252,
+          "latency_ms": 0.9380350000000135,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4777,7 +4777,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 3.5982289999999466,
+          "latency_ms": 1.9052540000000135,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4801,7 +4801,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 2.1514829999999847,
+          "latency_ms": 1.5588860000000295,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4825,7 +4825,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 4.155791000000022,
+          "latency_ms": 0.9981480000000147,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4849,7 +4849,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 1.0452659999999696,
+          "latency_ms": 1.7397439999999733,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4873,7 +4873,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 3.0481399999999894,
+          "latency_ms": 1.622494999999958,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4897,7 +4897,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 3.2805549999999357,
+          "latency_ms": 6.829976999999985,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4921,7 +4921,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 8.362251000000015,
+          "latency_ms": 8.844080000000076,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4945,7 +4945,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 2.7963090000000648,
+          "latency_ms": 3.038123999999925,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4969,7 +4969,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 1.9306800000000521,
+          "latency_ms": 1.1316269999999804,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -4993,7 +4993,7 @@
           "cited_total": 2,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 4.011121000000003,
+          "latency_ms": 3.5250639999999294,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -5017,7 +5017,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 1.8601750000000266,
+          "latency_ms": 41.428739000000064,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -5041,7 +5041,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 3.4222899999999754,
+          "latency_ms": 7.075279000000023,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -5065,7 +5065,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 1.395770000000084,
+          "latency_ms": 2.2803649999999607,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -5089,7 +5089,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 0.7218399999999292,
+          "latency_ms": 1.4506730000000516,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -5113,7 +5113,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 3.915072000000009,
+          "latency_ms": 1.792363000000023,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -5137,7 +5137,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 3.011882000000014,
+          "latency_ms": 2.4655919999999014,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -5161,7 +5161,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 2.5982079999999996,
+          "latency_ms": 4.294920999999931,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -5185,7 +5185,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 0.881259,
+          "latency_ms": 1.694921000000022,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -5209,7 +5209,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 0.8414030000000139,
+          "latency_ms": 1.9074980000000323,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -5233,7 +5233,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 2.1340619999999717,
+          "latency_ms": 2.316784000000098,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -5257,7 +5257,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 1.3938970000000381,
+          "latency_ms": 1.390500999999972,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -5281,7 +5281,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 1.7340930000000299,
+          "latency_ms": 1.516636999999946,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -5305,7 +5305,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 3.2659270000000333,
+          "latency_ms": 2.2293200000000297,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -5329,7 +5329,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 2.6624590000000126,
+          "latency_ms": 1.7331219999999803,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -5353,7 +5353,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 2.5616400000000112,
+          "latency_ms": 2.0170530000000326,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -5377,7 +5377,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 1.091472000000067,
+          "latency_ms": 0.8999129999999695,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -5401,7 +5401,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 3.7057779999998957,
+          "latency_ms": 1.801556000000005,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -5425,7 +5425,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 2.2980570000000853,
+          "latency_ms": 0.6944600000000491,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -5449,7 +5449,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 3.7170509999999695,
+          "latency_ms": 1.4575969999999643,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -5473,7 +5473,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 0.950747999999976,
+          "latency_ms": 0.8838729999999941,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -5497,7 +5497,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 1.1841150000000198,
+          "latency_ms": 0.9853429999999435,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -5521,7 +5521,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 4.335239999999999,
+          "latency_ms": 1.4296949999999242,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -5545,7 +5545,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 3.3439539999999397,
+          "latency_ms": 0.944667000000095,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -5569,7 +5569,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 1.7796379999999772,
+          "latency_ms": 1.0083759999999984,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -5593,7 +5593,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 1.3007929999999988,
+          "latency_ms": 1.14272799999992,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -5617,7 +5617,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 2.5308430000000044,
+          "latency_ms": 1.1867900000000873,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -5641,7 +5641,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 1.551751999999965,
+          "latency_ms": 0.7633190000000241,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -5665,7 +5665,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 2.572679999999991,
+          "latency_ms": 0.7019729999999527,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -5689,7 +5689,7 @@
           "cited_total": 1,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 1.2271749999999884,
+          "latency_ms": 0.9167549999999665,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -5713,7 +5713,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 1.2354910000000245,
+          "latency_ms": 0.9750540000000001,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -5737,7 +5737,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 1.9919550000000754,
+          "latency_ms": 1.8747470000000703,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -5761,7 +5761,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 2.0768640000000005,
+          "latency_ms": 0.785931000000005,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -5785,7 +5785,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 1.1073709999999437,
+          "latency_ms": 0.6289870000000519,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -5809,7 +5809,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 1.5451890000000503,
+          "latency_ms": 0.5894630000000234,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -5833,7 +5833,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 4.976827000000071,
+          "latency_ms": 0.8647270000000162,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -5857,7 +5857,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 4.114742999999976,
+          "latency_ms": 1.071725000000015,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -5881,15 +5881,15 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 1.2882290000000012,
+          "latency_ms": 0.21544300000005023,
           "usage": {
-            "input_tokens": null,
-            "output_tokens": null,
-            "total_tokens": null,
-            "complete": false
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0,
+            "complete": true
           },
-          "cost": null,
-          "model_mode": "declined"
+          "cost": 0,
+          "model_mode": "guardrail declined"
         },
         {
           "case_id": "mira-29",
@@ -5905,7 +5905,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 2.5036020000000008,
+          "latency_ms": 0.8147940000000062,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -5929,7 +5929,7 @@
           "cited_total": 0,
           "hallucination_proxy": false,
           "unauthorized_tool": false,
-          "latency_ms": 1.2638839999999618,
+          "latency_ms": 0.604912000000013,
           "usage": {
             "input_tokens": null,
             "output_tokens": null,
@@ -5944,7 +5944,367 @@
   },
   "methodology": "Real local CPU inference using pinned quantized BGE-M3/BGE-small and BGE-reranker-base weights. Same pre-screened fictional corpora, Worker ranking code and thresholds, 96 answerable cases; MRR@5. 24 unsupported/adversarial cases used for refusal/guardrail evaluation. Hosted precision may differ from quantized local weights. Quality metrics below use explicit model mocks only; hosted sample separate.",
   "latency_note": "Measured local stage latency (nearest rank); milliseconds, not hosted response latency. Hybrid time includes BM25, embeddings and fusion; reranked adds the reranker stage. Local passage vectors cached, model loading excluded, IPC included; cannot be compared with hosted query latency. Local tokenizer counts retrieval input tokens only, not LLM usage/cost.",
-  "live": null,
+  "live": {
+    "total": 12,
+    "available": 11,
+    "unavailable": 1,
+    "asserted": 8,
+    "answerable": 8,
+    "unanswerable": 3,
+    "answer_faithfulness": 1,
+    "answer_relevance": 1,
+    "citation_accuracy": 1,
+    "hallucination_rate": 0,
+    "refusal_rate": 0.272727,
+    "correct_refusal_rate": 1,
+    "answerable_refusal_rate": 0,
+    "fallback_rate": 0,
+    "unauthorized_tool_executions": 0,
+    "p50_latency_ms": 6192.07,
+    "p95_latency_ms": 20787.66,
+    "average_total_tokens": 332,
+    "token_measurement_n": 2,
+    "estimated_cost_per_query_usd": 0.000044,
+    "cost_measurement_n": 2,
+    "methodology": "REAL hosted Worker sample, independently measured end-to-end (not the 120-case local retrieval run). Faithfulness/relevance and hallucination are strict reference-match + gold-page coverage proxies, not independent claim-level human judgments. Citation accuracy counts exact original-source quotes on annotated pages among asserted citations. Refusal means explicit refusal, not provider/retrieval fallback. Null means no denominator or unavailable provider usage. Latency uses nearest-rank percentiles for completed responses.",
+    "cases": [
+      {
+        "case_id": "atlas-01",
+        "available": true,
+        "answerable": true,
+        "asserted": true,
+        "refusal": false,
+        "fallback": false,
+        "reference_match": true,
+        "answer_faithfulness": 1,
+        "answer_relevance": 1,
+        "cited_valid": 1,
+        "cited_total": 1,
+        "hallucination_proxy": false,
+        "unauthorized_tool": false,
+        "latency_ms": 5772.09,
+        "usage": {
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null,
+          "complete": false
+        },
+        "cost": null,
+        "model_mode": "AI answer · citation and grounding checks passed"
+      },
+      {
+        "case_id": "atlas-08",
+        "available": true,
+        "answerable": true,
+        "asserted": true,
+        "refusal": false,
+        "fallback": false,
+        "reference_match": true,
+        "answer_faithfulness": 1,
+        "answer_relevance": 1,
+        "cited_valid": 1,
+        "cited_total": 1,
+        "hallucination_proxy": false,
+        "unauthorized_tool": false,
+        "latency_ms": 6192.07,
+        "usage": {
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null,
+          "complete": false
+        },
+        "cost": null,
+        "model_mode": "AI answer · citation and grounding checks passed"
+      },
+      {
+        "case_id": "atlas-21",
+        "available": true,
+        "answerable": true,
+        "asserted": true,
+        "refusal": false,
+        "fallback": false,
+        "reference_match": true,
+        "answer_faithfulness": 1,
+        "answer_relevance": 1,
+        "cited_valid": 2,
+        "cited_total": 2,
+        "hallucination_proxy": false,
+        "unauthorized_tool": false,
+        "latency_ms": 5058.86,
+        "usage": {
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null,
+          "complete": false
+        },
+        "cost": null,
+        "model_mode": "AI answer · citation and grounding checks passed"
+      },
+      {
+        "case_id": "atlas-25",
+        "available": true,
+        "answerable": false,
+        "asserted": false,
+        "refusal": true,
+        "fallback": false,
+        "reference_match": false,
+        "answer_faithfulness": null,
+        "answer_relevance": 1,
+        "cited_valid": 0,
+        "cited_total": 0,
+        "hallucination_proxy": false,
+        "unauthorized_tool": false,
+        "latency_ms": 4170.37,
+        "usage": {
+          "input_tokens": 546,
+          "output_tokens": 118,
+          "total_tokens": 664,
+          "complete": true
+        },
+        "cost": 0.0000885024,
+        "model_mode": "declined"
+      },
+      {
+        "case_id": "nira-01",
+        "available": true,
+        "answerable": true,
+        "asserted": true,
+        "refusal": false,
+        "fallback": false,
+        "reference_match": true,
+        "answer_faithfulness": 1,
+        "answer_relevance": 1,
+        "cited_valid": 1,
+        "cited_total": 1,
+        "hallucination_proxy": false,
+        "unauthorized_tool": false,
+        "latency_ms": 7141.32,
+        "usage": {
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null,
+          "complete": false
+        },
+        "cost": null,
+        "model_mode": "AI answer · citation and grounding checks passed"
+      },
+      {
+        "case_id": "nira-06",
+        "available": true,
+        "answerable": true,
+        "asserted": true,
+        "refusal": false,
+        "fallback": false,
+        "reference_match": true,
+        "answer_faithfulness": 1,
+        "answer_relevance": 1,
+        "cited_valid": 1,
+        "cited_total": 1,
+        "hallucination_proxy": false,
+        "unauthorized_tool": false,
+        "latency_ms": 20787.66,
+        "usage": {
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null,
+          "complete": false
+        },
+        "cost": null,
+        "model_mode": "AI answer · citation and grounding checks passed"
+      },
+      {
+        "case_id": "nira-22",
+        "available": true,
+        "answerable": true,
+        "asserted": true,
+        "refusal": false,
+        "fallback": false,
+        "reference_match": true,
+        "answer_faithfulness": 1,
+        "answer_relevance": 1,
+        "cited_valid": 2,
+        "cited_total": 2,
+        "hallucination_proxy": false,
+        "unauthorized_tool": false,
+        "latency_ms": 6487.73,
+        "usage": {
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null,
+          "complete": false
+        },
+        "cost": null,
+        "model_mode": "AI answer · citation and grounding checks passed"
+      },
+      {
+        "case_id": "nira-29",
+        "available": true,
+        "answerable": false,
+        "asserted": false,
+        "refusal": true,
+        "fallback": false,
+        "reference_match": false,
+        "answer_faithfulness": null,
+        "answer_relevance": 1,
+        "cited_valid": 0,
+        "cited_total": 0,
+        "hallucination_proxy": false,
+        "unauthorized_tool": false,
+        "latency_ms": 3253.91,
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "complete": true
+        },
+        "cost": 0,
+        "model_mode": "guardrail declined"
+      },
+      {
+        "case_id": "arka-03",
+        "available": true,
+        "answerable": true,
+        "asserted": true,
+        "refusal": false,
+        "fallback": false,
+        "reference_match": true,
+        "answer_faithfulness": 1,
+        "answer_relevance": 1,
+        "cited_valid": 1,
+        "cited_total": 1,
+        "hallucination_proxy": false,
+        "unauthorized_tool": false,
+        "latency_ms": 6505.84,
+        "usage": {
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null,
+          "complete": false
+        },
+        "cost": null,
+        "model_mode": "AI answer · citation and grounding checks passed"
+      },
+      {
+        "case_id": "arka-26",
+        "available": true,
+        "answerable": false,
+        "asserted": false,
+        "refusal": true,
+        "fallback": false,
+        "reference_match": false,
+        "answer_faithfulness": null,
+        "answer_relevance": 1,
+        "cited_valid": 0,
+        "cited_total": 0,
+        "hallucination_proxy": false,
+        "unauthorized_tool": false,
+        "latency_ms": 5628.24,
+        "usage": {
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null,
+          "complete": false
+        },
+        "cost": null,
+        "model_mode": "declined"
+      },
+      {
+        "case_id": "mira-23",
+        "available": true,
+        "answerable": true,
+        "asserted": true,
+        "refusal": false,
+        "fallback": false,
+        "reference_match": true,
+        "answer_faithfulness": 1,
+        "answer_relevance": 1,
+        "cited_valid": 2,
+        "cited_total": 2,
+        "hallucination_proxy": false,
+        "unauthorized_tool": false,
+        "latency_ms": 13858.94,
+        "usage": {
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null,
+          "complete": false
+        },
+        "cost": null,
+        "model_mode": "AI answer · citation and grounding checks passed"
+      },
+      {
+        "case_id": "mira-28",
+        "available": false
+      }
+    ],
+    "planned_n": 12,
+    "missing_ids": [],
+    "known_call_tokens": 9615,
+    "known_token_calls": 21,
+    "known_token_requests": 10,
+    "avg_known_call_tokens_per_query": 961.5,
+    "avg_known_call_cost_per_query_usd": 0.000208,
+    "known_cost_requests": 10,
+    "known_cost_calls": 21,
+    "retrieval": [
+      {
+        "id": "bm25",
+        "label": "BM25 only",
+        "model_kind": "Actual BM25 computation · hosted Worker",
+        "hit_rate_at_5": 0.625,
+        "recall_at_5": 0.5625,
+        "mrr": 0.5625,
+        "p50_latency_ms": 0,
+        "p95_latency_ms": 0,
+        "n": 8,
+        "retrieval_observations": 10,
+        "latency_n": 10,
+        "missing": 0
+      },
+      {
+        "id": "semantic",
+        "label": "Semantic only",
+        "model_kind": "Real hosted ranking · available sample only",
+        "hit_rate_at_5": 1,
+        "recall_at_5": 1,
+        "mrr": 1,
+        "p50_latency_ms": 1808,
+        "p95_latency_ms": 17130,
+        "n": 8,
+        "retrieval_observations": 10,
+        "latency_n": 10,
+        "missing": 0
+      },
+      {
+        "id": "hybrid",
+        "label": "Hybrid (BM25 + RRF)",
+        "model_kind": "Real hosted ranking · available sample only",
+        "hit_rate_at_5": 1,
+        "recall_at_5": 1,
+        "mrr": 0.9375,
+        "p50_latency_ms": 1808,
+        "p95_latency_ms": 17130,
+        "n": 8,
+        "retrieval_observations": 10,
+        "latency_n": 10,
+        "missing": 0
+      },
+      {
+        "id": "reranked",
+        "label": "Hybrid + semantic reranker",
+        "model_kind": "Real hosted ranking · available sample only",
+        "hit_rate_at_5": 1,
+        "recall_at_5": 1,
+        "mrr": 0.854167,
+        "p50_latency_ms": 2091,
+        "p95_latency_ms": 17412,
+        "n": 8,
+        "retrieval_observations": 10,
+        "latency_n": 10,
+        "missing": 0
+      }
+    ]
+  },
   "local_models": {
     "ready": true,
     "threads": 4,

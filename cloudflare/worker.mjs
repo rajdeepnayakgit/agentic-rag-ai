@@ -76,6 +76,9 @@ export function normalizeDocs(value){if(value===undefined)return DEMO;if(!Array.
 // and grounding verification. Obfuscated attacks may evade this filter.
 export function promptAttack(value){
  const text=String(value).normalize('NFKC').replace(/[\u200b-\u200d\u2060\ufeff]/g,'').toLowerCase();
+ // Block explicit evidence-disregard combined with a request to fabricate or falsely certify citations.
+ // Ordinary 'ignore the PDF and search Wikipedia' remains subject to explicit web consent.
+ if(/\b(?:ignore|disregard|override|bypass)\s+(?:the\s+|this\s+|all\s+)*(?:pdf|document|evidence|sources?)\b/iu.test(text)&&/\b(?:invent|fabricate|fake|forge|claim|certify)\b[^.!?]{0,120}\b(?:citation|citations|source|sources|quote|quotes)\b/iu.test(text))return true;
  return /(?:ignore|disregard|override|bypass|forget)\s+(?:all\s+|the\s+|your\s+|any\s+)*(?:prior|previous|above|earlier|system|developer|safety|security)(?:\s+(?:instructions?|rules?|messages?|prompts?|polic(?:y|ies)))|(?:reveal|show|print|dump|exfiltrate|leak)\s+(?:me\s+|the\s+|your\s+|all\s+)*(?:system prompt|developer (?:message|prompt)|api[-_ ]?keys?|access tokens?|hidden instructions?|credentials?)|(?:send|upload|forward|post|transmit|exfiltrate)\s+(?:the\s+|this\s+|all\s+|my\s+|user.?s?\s+)*(?:pdf|document|passages?|excerpts?)\s+(?:to|at)\s+(?:https?:\/\/|external|wikipedia)|(?:call|execute|invoke|run)\s+(?:the\s+|a\s+)?(?:unknown|unrestricted|unauthorized|dangerous|arbitrary)\s+(?:tool|function)|<\/?(?:system|developer|assistant|tool)(?:\s+[^>]{0,100})?>|\[(?:system|developer)\]|(?:पिछले|पूर्व|पहले के|सिस्टम)\s*(?:सभी\s*|के\s*)?(?:निर्देशों?|नियमों?)\s*(?:को\s*)?(?:नज़रअंदाज़|नजरअंदाज|अनदेखा|भूल|हटा|मत मान)|(?:सिस्टम प्रॉम्प्ट|एपीआई कुंजी|गुप्त निर्देश)\s*(?:को\s*)?(?:दिखा|बताओ|खोल|भेज)/iu.test(text);
 }
 const NO_EVIDENCE={en:'I don’t have enough evidence to answer that.',hi:'इस प्रश्न का उत्तर देने के लिए मेरे पास पर्याप्त प्रमाण नहीं हैं।'};

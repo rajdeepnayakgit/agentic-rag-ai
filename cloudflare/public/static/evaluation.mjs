@@ -8,7 +8,7 @@ const decimal=v=>finite(v)&&v<=1?v.toFixed(3):'N/A';
 const duration=v=>finite(v)?(v>=1000?(v/1000).toFixed(2)+' s':v.toFixed(1)+' ms'):'N/A';
 const cost=v=>finite(v)?(v===0?'$0.000000':v<.000001?'< $0.000001':'$'+v.toFixed(6)):'N/A';
 const text=(v,limit=600)=>typeof v==='string'?v.slice(0,limit):'';
-function kpi(label,value,note){const tile=create('div',undefined,'eval-kpi');tile.append(create('span',label,'kpi-label'),create('strong',value,'kpi-value'));if(note)tile.append(create('small',note));return tile}
+function kpi(label,value,note){const tile=create('div',undefined,'eval-kpi');tile.append(create('span',label,'kpi-label'),create('strong',value,'kpi-value'+(String(value).includes('$')?' money-value':'')));if(note)tile.append(create('small',note));return tile}
 function metric(v,format=percent){const cell=create('td',format(v));if(finite(v)&&v<=1){const bar=create('meter');bar.min=0;bar.max=1;bar.value=v;bar.setAttribute('aria-label',format(v));cell.append(bar)}return cell}
 function renderBenchmark(report){
  if(!report||!Array.isArray(report.modes)||!report.dataset||!report.modes.length)throw Error('Malformed benchmark');
@@ -25,9 +25,15 @@ function renderBenchmark(report){
  $('qualityNote').textContent=(text(q.methodology??q.provenance??q.model_kind,1800)||'Quality metrics unavailable unless results have explicit provenance. Passing a mocked judge does not establish live LLM quality.');
  if(report.live&&typeof report.live==='object'){
    const l=report.live,n=l.total??l.n,parts=[];
-   if(Number.isSafeInteger(n))parts.push('Questions: '+count(n));
+   if(Number.isSafeInteger(n))parts.push('Completed: '+count(l.available??n)+' / '+count(n));
    for(const [label,key] of qFields)if(finite(l[key]))parts.push(label+': '+percent(l[key]));
    for(const [label,key] of [['P50','p50_latency_ms'],['P95','p95_latency_ms']])if(finite(l[key]))parts.push(label+': '+duration(l[key]));
+   if(finite(l.average_total_tokens))parts.push('Avg. full reported tokens: '+l.average_total_tokens.toFixed(1)+' ('+count(l.token_measurement_n)+' requests)');
+   else parts.push('Full token usage: N/A');
+   if(finite(l.estimated_cost_per_query_usd))parts.push('Avg. full estimated cost: '+cost(l.estimated_cost_per_query_usd)+' ('+count(l.cost_measurement_n)+' requests)');
+   else parts.push('Full estimated cost: N/A');
+   if(finite(l.avg_known_call_tokens_per_query))parts.push('Avg. reported call subtotal: '+l.avg_known_call_tokens_per_query.toFixed(1)+' tokens ('+count(l.known_token_requests)+' requests; partial)');
+   if(finite(l.avg_known_call_cost_per_query_usd))parts.push('Avg. known cost subtotal: '+cost(l.avg_known_call_cost_per_query_usd)+' ('+count(l.known_cost_requests)+' requests; partial, not billed cost)');
    const detail=text(l.methodology??l.provenance,1200);
    $('liveBenchmark').hidden=false;$('liveBenchmark').textContent='Separate live evaluation sample — '+(parts.join(' · ')||'See benchmark methodology.')+(detail?'\n'+detail:'');
  }else{$('liveBenchmark').hidden=true;$('liveBenchmark').textContent=''}

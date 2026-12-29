@@ -1,11 +1,13 @@
 import * as pdfjs from './pdf.mjs';
 import {createVoiceController} from './voice.mjs';
 import {chooseOCRPages,recognizeLocalPages,OCR_MAX_PAGES} from './local-ocr.mjs';
-import {answerLanguage,explicitWeb,lexicalWords,overviewQuestion,representativePassages} from './language.mjs';
+import {answerLanguage,explicitWeb,overviewQuestion,representativePassages} from './language.mjs';
+import {rankLocal} from './retrieval.mjs';
+import {boundedRequest} from './request.mjs';
 pdfjs.GlobalWorkerOptions.workerSrc='/static/pdf.worker.mjs';
 const $=s=>document.querySelector(s);
 const status=$('#status'),doc=$('#doc'),detail=$('#detail'),messages=$('#messages');
-let busy=false,loading=false,documentState='sample',localDocs;
+let busy=false,loading=false,documentState='sample',localDocs,activeAsk;
 const MAX_PAGE_CHARS=24000, CHUNK_STRIDE=850;
 const selectedLanguage=()=>answerLanguage($('#language').value);
 const question=$('#question'),mic=$('#mic'),stop=$('#stopVoice'),voiceStatus=$('#voiceStatus'),voiceNotice=$('#voiceNotice'),panel=$('#voicePanel');
@@ -34,26 +36,14 @@ mic.onclick=()=>{voice.startListening()};
 stop.onclick=()=>{voice.stopAll();voiceNotice.textContent='Voice stopped. The transcript and answers remain available as text.'};
 question.oninput=()=>voice.manualEdit();
 // Stop capture/playback when the page is left or hidden, never restart automatically.
-globalThis.addEventListener?.('pagehide',()=>voice.stopAll());
+globalThis.addEventListener?.('pagehide',()=>{voice.stopAll();activeAsk?.controller.abort()});
 document.addEventListener?.('visibilitychange',()=>{if(document.hidden)voice.stopAll()});
 
-async function request(url,options){const r=await fetch(url,options);const data=await r.json();if(!r.ok)throw Error(typeof data.detail==='string'?data.detail:'Request failed');return data}
+function request(url,options={},timeoutMs=45000){return boundedRequest(url,options,{timeoutMs})}
 function elem(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
 function msg(kind,text){const e=elem('div',text,`message ${kind}`);messages.append(e);return e}
 function setDemo(){if(busy||loading)return;voice.stopAll();documentState='sample';localDocs=undefined;doc.textContent='Cedar Lab sample.pdf';detail.textContent='2 passages · bundled fictional example';$('#aiConsent').checked=false;$('#consent').checked=false;$('#file').value='';$('#uploadStatus').textContent='';messages.replaceChildren(elem('div','Sample restored. Ask a question.','message ai'));lockControls()}
-function rankLocal(q,docs){
- if(docs.length<=24)return docs;
- if(overviewQuestion(q))return representativePassages(docs,24);
- const ws=[...new Set(lexicalWords(q).filter(w=>w.length>2))];
- const rows=docs.map((d,i)=>({i,t:new Set(lexicalWords(d.text))}));
- const weights=new Map(ws.map(w=>[w,Math.log(1+(rows.length+1)/(1+rows.filter(r=>r.t.has(w)).length))]));
- const ranked=rows.map(r=>({i:r.i,s:ws.reduce((sum,w)=>sum+(r.t.has(w)?weights.get(w):0),0)})).sort((a,b)=>b.s-a.s);
- const selected=new Set([0,...ranked.slice(0,15).map(x=>x.i)]);
- const remaining=docs.map((d,i)=>i).filter(i=>!selected.has(i));
- for(let n=0;n<8;n++)selected.add(remaining[Math.floor(n*(remaining.length-1)/7)]);
- return [...selected].map(i=>docs[i]);
-}
-function lockControls(){for(const id of ['send','upload','reset','file','ocrMode','ocrLanguage','mode','aiConsent','consent','language'])$('#'+id).disabled=busy||loading;$('#send').disabled=busy||loading||documentState==='error';$('#aiConsent').disabled=busy||loading||documentState==='error';voiceUI(voiceState,voiceSupport)}
+function lockControls(){for(const id of ['send','upload','reset','file','ocrMode','ocrLanguage','mode','aiConsent','consent','language'])$('#'+id).disabled=busy||loading;$('#send').disabled=busy||loading||documentState==='error';$('#aiConsent').disabled=busy||loading||documentState==='error';$('#cancelAsk').hidden=!busy;$('#cancelAsk').disabled=!busy;voiceUI(voiceState,voiceSupport)}
 const bodyBytes=x=>new TextEncoder().encode(JSON.stringify(x)).length;
 function renderCitation(c,verified){
  const b=elem('div','','citation');b.append(elem('b',`${c.id.toUpperCase()} · ${c.name}${c.page?' · Page '+c.page:''}`));
@@ -89,18 +79,22 @@ async function ask(q,clearDraft=false){
  }
  if(bodyBytes(body)>34500){msg('ai','Your question is too long. Please shorten it.');return}
  if(clearDraft)question.value='';
+ const token={controller:new AbortController()};activeAsk=token;
  voice.beginProcessing();busy=true;lockControls();msg('user',q);
  const row=msg('ai',language==='hi'?'प्रमाण खोज रहा है…':'Searching evidence…');let spoken='';
  try{
-  const data=await request('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const data=await request('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:token.controller.signal});
+  if(activeAsk!==token)return;if(token.controller.signal.aborted)throw Object.assign(Error('Request cancelled.'),{code:'cancelled'});
   row.textContent='';row.append(elem('div',data.route.join(' → ')+' · '+data.mode,'route'));
   const answer=elem('p',data.answer);answer.lang=language;row.append(answer);spoken=data.answer;
   if(data.tool_calls?.length)row.append(elem('small','Plan: '+data.planner+' · '+data.tool_calls.map(t=>t.name+' ('+t.status+', '+t.results+' results)').join(' → '),'route'));
   for(const c of data.citations||[])row.append(renderCitation(c,data.verified===true));
+  if(localDocs&&!webOnly&&body.documents?.length<localDocs.length)row.append(elem('small',language==='hi'?'चुने हुए '+body.documents.length+'/'+localDocs.length+' दस्तावेज़ अंशों में खोज की गई। तथ्य न मिले तो स्रोत की भाषा में प्रश्न पूछें या छोटा दस्तावेज़ खंड चुनें।':'Selected '+body.documents.length+' of '+localDocs.length+' extracted passages for this search. For missing facts, try the document’s language or a smaller PDF section.','coverage'))
   if(voice.supported.output){const play=elem('button','▶ Play answer','secondary play-answer');play.type='button';play.onclick=()=>voice.speak(data.answer,language);row.append(play)}
- }catch(e){row.textContent=(language==='hi'?'उत्तर नहीं दे सका: ':'Unable to answer: ')+e.message}
- finally{busy=false;lockControls();voice.finishProcessing(spoken,language);row.scrollIntoView({behavior:'smooth',block:'nearest'})}
+ }catch(e){if(activeAsk===token)row.textContent=e.code==='cancelled'?(language==='hi'?'अनुरोध रद्द किया गया। फिर से पूछ सकते हैं।':'Request cancelled. You can ask again.'):e.code==='timeout'?(language==='hi'?'समय सीमा में उत्तर नहीं मिला। फिर कोशिश करें।':'The service did not respond in time. Please retry.'):(language==='hi'?'उत्तर नहीं दे सका: ':'Unable to answer: ')+e.message}
+ finally{if(activeAsk===token){activeAsk=undefined;busy=false;lockControls();voice.finishProcessing(spoken,language);row.scrollIntoView({behavior:globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'})}}
 }
+$('#cancelAsk').onclick=()=>activeAsk?.controller.abort();
 $('#chat').onsubmit=e=>{e.preventDefault();if(busy||loading||documentState==='error')return;const q=question.value;if(q.trim().length<3){voiceNotice.textContent='Please enter a question of at least three characters.';return}ask(q,true)};
 document.querySelectorAll('[data-question]').forEach(b=>b.onclick=()=>{if(busy||loading)return;if(b.dataset.lang){$('#language').value=b.dataset.lang;voice.languageChanged()}ask(b.dataset.question)});
 $('#reset').onclick=setDemo;
@@ -166,4 +160,4 @@ async function loadSelectedPDF(){
  finally{if(task)try{await until(task.destroy(),Date.now()+2000)}catch{}loading=false;lockControls()}
 }
 $('#file').onchange=loadSelectedPDF;$('#upload').onclick=loadSelectedPDF;
-request('/api/status').then(s=>{status.textContent=s.model_configured?'Cloudflare Workers AI':'AI not configured';if(documentState==='sample')detail.textContent='2 passages · bundled fictional example'}).catch(()=>status.textContent='Service unavailable');
+request('/api/status',{},10000).then(s=>{status.textContent=s.model_configured?'Cloudflare Workers AI':'AI not configured';if(documentState==='sample')detail.textContent='2 passages · bundled fictional example'}).catch(()=>status.textContent='Service unavailable');

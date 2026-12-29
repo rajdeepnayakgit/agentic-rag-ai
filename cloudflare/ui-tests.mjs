@@ -5,8 +5,10 @@ import vm from 'node:vm';
 import {createVoiceController} from './public/static/voice.mjs';
 import {chooseOCRPages,OCR_MAX_PAGES} from './public/static/local-ocr.mjs';
 import {answerLanguage,explicitWeb,lexicalWords,overviewQuestion,representativePassages} from './public/static/language.mjs';
+import {rankLocal} from './public/static/retrieval.mjs';
+import {boundedRequest} from './public/static/request.mjs';
 const source=readFileSync(new URL('./public/static/app.js',import.meta.url),'utf8').replace(/^import .*;$/gm,'');
-function harness(voicePlatform,pages=['Nila Exampleton Software Developer'],ocr=async(_,nums)=>({results:[],failed:nums})){
+function harness(voicePlatform,pages=['Nila Exampleton Software Developer'],ocr=async(_,nums)=>({results:[],failed:nums}),network={}){
  const nodes=new Map(),requests=[];
  function el(){return{value:'',checked:false,disabled:false,files:[],textContent:'',children:[],append(...c){this.children.push(...c)},replaceChildren(...c){this.children=c},scrollIntoView(){},setAttribute(){}}}
  const get=id=>{if(!nodes.has(id))nodes.set(id,el());return nodes.get(id)};
@@ -14,11 +16,14 @@ function harness(voicePlatform,pages=['Nila Exampleton Software Developer'],ocr=
  const pdfjs={GlobalWorkerOptions:{},getDocument:()=>({promise:Promise.resolve({
   numPages:pages.length,async getPage(i){return {async getTextContent(){return {items:[{str:pages[i-1]}]}},cleanup(){}}}
  }),async destroy(){}})};
- const ctx=vm.createContext({document:{querySelector:get,querySelectorAll:()=>[],createElement:el},pdfjs,
-  createVoiceController:options=>createVoiceController({...options,platform:voicePlatform??{}}),answerLanguage,explicitWeb,lexicalWords,overviewQuestion,representativePassages,chooseOCRPages,OCR_MAX_PAGES,recognizeLocalPages:ocr,TextEncoder,TextDecoder,Uint8Array,Date,setTimeout,clearTimeout,fetch:async(url,opt)=>{
+ const mockFetch=async(url,opt)=>{
    if(url==='/api/status')return {ok:true,json:async()=>({model_configured:true})};
-   requests.push(JSON.parse(opt.body));return {ok:true,json:async()=>({route:['Document header context'],mode:'AI answer',answer:'Nila Exampleton',citations:[]})}
-  }});
+   requests.push(JSON.parse(opt.body));if(network.fetch)return network.fetch(url,opt);
+   return {ok:true,json:async()=>({route:['Document header context'],mode:'AI answer',answer:'Nila Exampleton',citations:[]})}
+ };
+ const ctx=vm.createContext({document:{querySelector:get,querySelectorAll:()=>[],createElement:el},pdfjs,
+  createVoiceController:options=>createVoiceController({...options,platform:voicePlatform??{}}),answerLanguage,explicitWeb,lexicalWords,overviewQuestion,representativePassages,rankLocal,chooseOCRPages,OCR_MAX_PAGES,recognizeLocalPages:ocr,TextEncoder,TextDecoder,Uint8Array,Date,setTimeout,clearTimeout,AbortController,
+  boundedRequest:(url,opt,config)=>boundedRequest(url,opt,{...config,fetchImpl:mockFetch,...(url==='/api/ask'&&network.timeoutMs?{timeoutMs:network.timeoutMs}:{})})});
  vm.runInContext(source,ctx);
  const choose=async(name,content='%PDF-1.4')=>{
    get('#file').files=[{name,size:content.length,async arrayBuffer(){return new TextEncoder().encode(content).buffer}}];
@@ -142,4 +147,68 @@ test('spatial CSS supplies reduced-motion and narrow-screen layouts without hidi
  assert.match(css,/@media\(prefers-reduced-motion:reduce\)\{\.rag-evidence\{animation:none\}/);
  assert.match(css,/@media\(max-width:560px\)\{\.intro\{grid-template-columns:1fr/);
  assert.doesNotMatch(css,/#(?:mic|send|file|aiConsent|consent|question|voiceConsent)\b[^{}]*\{[^}]*display\s*:\s*none/i);
+});
+
+test('dense cross-language English PDF retains actual Hindi-question evidence on an unsampled interior page and chunk',async()=>{
+ const docs=Array.from({length:25},(_,p)=>Array.from({length:10},(_,i)=>({
+  name:'dense-fictional.pdf',page:p+1,text:((p===10&&i===5)?'The closing time for the laboratory is 17:30. ':'')+'Ordinary synthetic reference notes for this fictional study. '.repeat(14)
+ }))).flat();
+ const q='प्रयोगशाला कब बंद होती है?',selected=rankLocal(q,docs);
+ assert.ok(selected.some(d=>d.page===11&&d.text.includes('17:30')),'actual page 11 evidence must survive candidate preselection');
+ assert.ok(selected.length<=24);assert.ok(selected.every(d=>docs.includes(d)));assert.ok(selected.some(d=>d.page===1));
+ const pages=Array.from({length:25},(_,i)=>'Ordinary synthetic reference notes for this fictional study. '.repeat(90)+(i===10?' The closing time for the laboratory is 17:30. ':'')+' Synthetic background text. '.repeat(100));
+ const h=harness(undefined,pages);h.get('#language').value='hi';await h.choose('dense-fictional.pdf');
+ await h.ask(q);assert.equal(h.requests.length,0);h.get('#aiConsent').checked=true;await h.ask(q);
+ const body=h.requests[0];assert.equal(body.language,'hi');assert.ok(body.documents.some(d=>d.page===11&&d.text.includes('17:30')));
+ assert.ok(body.documents.length<=24);assert.ok(new TextEncoder().encode(JSON.stringify(body)).length<=34500);
+});
+test('dense Hindi PDF retains English-question evidence with source text and UTF-8 limits unchanged',async()=>{
+ const filler='यह काल्पनिक अध्ययन की सामान्य जानकारी है। '.repeat(115);
+ const pages=Array.from({length:25},(_,i)=>filler+(i===10?' प्रयोगशाला शाम 17:30 बजे बंद होती है। ':'')+filler);
+ const h=harness(undefined,pages);await h.choose('hindi-fictional.pdf');h.get('#aiConsent').checked=true;
+ await h.ask('When does the laboratory close?');const body=h.requests[0];
+ assert.ok(body.documents.some(d=>d.page===11&&d.text.includes('17:30')&&d.text.includes('प्रयोगशाला')));
+ assert.ok(body.documents.length<=24);assert.ok(new TextEncoder().encode(JSON.stringify(body)).length<=34500);
+});
+test('no lexical or bilingual match uses page diversity, preserving limits and exact source objects',()=>{
+ const docs=Array.from({length:25},(_,i)=>Array.from({length:10},()=>({name:'fixture.pdf',page:i+1,text:'Synthetic background.'}))).flat();
+ const selected=rankLocal('quuxxyz',docs);
+ assert.equal(selected.length,24);assert.ok(new Set(selected.map(d=>d.page)).size>=23);
+ assert.ok(selected.some(d=>d.page===1));assert.ok(selected.some(d=>d.page===25));
+ assert.ok(selected.every(d=>docs.includes(d)));
+});
+test('boundedRequest rejects hanging fetch, aborts signal and sends only one request',async()=>{
+ let signal,calls=0;
+ await assert.rejects(boundedRequest('/api/ask',{}, {timeoutMs:20,fetchImpl:(_url,options)=>{calls++;signal=options.signal;return new Promise(()=>{})}}),e=>e.code==='timeout');
+ assert.equal(calls,1);assert.equal(signal.aborted,true);
+});
+test('boundedRequest bounds stalled JSON parsing and respects pre-cancel without transfer',async()=>{
+ let signal,calls=0;
+ await assert.rejects(boundedRequest('/api/ask',{}, {timeoutMs:20,fetchImpl:(_url,options)=>{calls++;signal=options.signal;return Promise.resolve({ok:true,json:()=>new Promise(()=>{})})}}),e=>e.code==='timeout');
+ assert.equal(signal.aborted,true);assert.equal(calls,1);
+ const controller=new AbortController();controller.abort();
+ await assert.rejects(boundedRequest('/api/ask',{signal:controller.signal},{fetchImpl:()=>{calls++;throw Error('must not fetch')}}),e=>e.code==='cancelled');assert.equal(calls,1);
+});
+test('Cancel request releases controls, aborts pending answer, and stale completion cannot overwrite retry',async()=>{
+ let resolveOld,oldSignal,newCalls=0;
+ const response=answer=>({ok:true,json:async()=>({route:['Document header context'],mode:'AI answer',answer,citations:[]})});
+ const h=harness(undefined,undefined,undefined,{timeoutMs:200,fetch:(_url,opt)=>{
+   if(++newCalls===1){oldSignal=opt.signal;return new Promise(r=>{resolveOld=r})}
+   return Promise.resolve(response('NEW VERIFIED ANSWER'))
+ }});
+ h.get('#aiConsent').checked=true;const pending=h.ask('First question');
+ assert.equal(h.get('#send').disabled,true);assert.equal(h.get('#cancelAsk').hidden,false);assert.equal(h.get('#cancelAsk').disabled,false);
+ h.get('#cancelAsk').onclick();await pending;
+ assert.equal(oldSignal.aborted,true);assert.equal(h.get('#send').disabled,false);assert.equal(h.get('#cancelAsk').hidden,true);
+ assert.match(h.get('#messages').children.at(-1).textContent,/Request cancelled/);
+ await h.ask('Second question');assert.equal(h.get('#send').disabled,false);
+ resolveOld(response('STALE FIRST ANSWER'));await new Promise(r=>setTimeout(r,0));
+ const tree=JSON.stringify(h.get('#messages'));assert.match(tree,/NEW VERIFIED ANSWER/);assert.doesNotMatch(tree,/STALE FIRST ANSWER/);assert.equal(h.requests.length,2);
+});
+test('slow network UI returns from busy state automatically after deadline without auto-retry',async()=>{
+ let signal;
+ const h=harness(undefined,undefined,undefined,{timeoutMs:20,fetch:(_url,opt)=>{signal=opt.signal;return new Promise(()=>{})}});
+ h.get('#aiConsent').checked=true;await h.ask('Question awaiting stalled network');
+ assert.equal(signal.aborted,true);assert.equal(h.get('#send').disabled,false);assert.equal(h.get('#file').disabled,false);assert.equal(h.get('#cancelAsk').hidden,true);
+ assert.match(h.get('#messages').children.at(-1).textContent,/did not respond in time/);assert.equal(h.requests.length,1);
 });

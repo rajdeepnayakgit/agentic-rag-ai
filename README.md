@@ -87,3 +87,9 @@ Voice API references: [MDN Web Speech API](https://developer.mozilla.org/en-US/d
 ### Spatial workspace refresh
 
 The Cloudflare UI includes a lightweight CSS 3D evidence illustration, layered document and retrieval surfaces, and more tactile controls. The illustration is decorative and clearly represents the workflow, not a live verification claim. Existing PDF, local OCR, bilingual speech and consent behavior remain unchanged. Motion respects the operating system's reduced-motion preference, and responsive layout avoids horizontal overflow.
+
+### Bounded bilingual retrieval and request recovery
+
+Long PDFs are searched locally with exact normalized words and a small, deterministic Hindi/English retrieval vocabulary for common concepts. This improves cross-language preselection before the existing multilingual semantic and citation/grounding checks, without sending more than 24 selected excerpts or exceeding the existing request byte limit. When no topical terms match, candidates are sampled across pages. This is not full translation or full-document semantic search; uncommon phrases may still require asking in the document's language or selecting a smaller PDF section. The UI now reports selected-excerpt coverage for long documents.
+
+Network fetch and JSON parsing share a 45-second deadline (10 seconds for service status). The new Cancel request control aborts the active request, restores controls and discards late/stale responses. No automatic retry, no additional model calls, and no change to user consent, privacy, security, or free-tier services.

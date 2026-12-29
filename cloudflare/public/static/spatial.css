@@ -55,3 +55,5 @@ button.mic:not(:disabled){box-shadow:0 3px 0 #2b6d63,0 0 0 4px #64e2c415}
 @media(max-width:560px){.intro{grid-template-columns:1fr;gap:10px;padding:17px}.rag-art{min-height:212px}.rag-scene{height:212px;width:min(100%,265px)}.rag-evidence{min-height:168px;padding:10px}.rag-paper{top:10%;left:4%;height:58%;padding:9px}.rag-paper .paper-icon{font-size:22px}.rag-lens{bottom:16%;width:31px;height:31px}.rag-lens i{width:13px;height:13px}.rag-evidence .evidence-line{margin:9px 0}.evidence-bottom{margin-top:10px;padding-top:8px}.rag-badge{bottom:0;left:2%;font-size:9px}.intro h1{font-size:39px}}
 @media(max-width:340px){.intro{padding:12px}.intro h1{font-size:31px}.rag-scene{height:202px}.rag-evidence{width:72%}.evidence-symbol{display:none}.rag-lens{display:none}.rag-badge{left:0}}
 @media(prefers-reduced-motion:reduce){.rag-evidence{animation:none}button:not(:disabled){transition:none}button:not(:disabled):hover,button:not(:disabled):active{transform:none}}
+
+#cancelAsk{margin-top:0;min-height:44px;min-width:110px}#cancelAsk[hidden]{display:none}.coverage{display:block;color:var(--muted);font-size:12px;margin-top:12px}

@@ -125,3 +125,21 @@ test('OCR disabled for normal text PDFs unless explicitly selected; sparse page 
  assert.deepEqual(chooseOCRPages([{page:1,text:'normal readable document '.repeat(20)}],'auto'),[]);
  assert.deepEqual(chooseOCRPages([{page:1,text:'normal readable document '.repeat(20)}],'all'),[1]);
 });
+
+test('spatial illustration is non-interactive, hidden from assistive technology, and self-hosted',()=>{
+ const html=readFileSync(new URL('./public/index.html',import.meta.url),'utf8');
+ const css=readFileSync(new URL('./public/static/spatial.css',import.meta.url),'utf8');
+ assert.match(html,/<link rel="stylesheet" href="\/static\/spatial\.css">/);
+ assert.match(html,/<div class="rag-art" aria-hidden="true">/);
+ const art=html.slice(html.indexOf('<div class="rag-art"'),html.indexOf('<section class="voice-panel"'));
+ assert.doesNotMatch(art,/<(?:button|input|a|textarea|select|iframe)\b|\btabindex\s*=/i);
+ assert.doesNotMatch(css,/@import\b|url\s*\(/i);
+ assert.match(css,/\.rag-scene\{[^}]*transform-style:preserve-3d/);
+ assert.match(css,/\.rag-art\{[^}]*pointer-events:none/);
+});
+test('spatial CSS supplies reduced-motion and narrow-screen layouts without hiding controls',()=>{
+ const css=readFileSync(new URL('./public/static/spatial.css',import.meta.url),'utf8');
+ assert.match(css,/@media\(prefers-reduced-motion:reduce\)\{\.rag-evidence\{animation:none\}/);
+ assert.match(css,/@media\(max-width:560px\)\{\.intro\{grid-template-columns:1fr/);
+ assert.doesNotMatch(css,/#(?:mic|send|file|aiConsent|consent|question|voiceConsent)\b[^{}]*\{[^}]*display\s*:\s*none/i);
+});

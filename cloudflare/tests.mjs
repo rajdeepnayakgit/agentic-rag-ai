@@ -183,3 +183,20 @@ test('image-based certificate with recovered OCR title produces exact badge over
  const r=await worker.fetch(new Request('https://demo.test/api/ask',{method:'POST',headers:{origin:'https://demo.test','content-type':'application/json'},body:JSON.stringify({source:'auto',question:'what is this?',documents,ai_consent:true})}),{RATE_LIMITER:{limit:async()=>({success:true})},AI:{run:async()=>{throw Error('offline')}}});
  const d=await r.json();assert.match(d.answer,/Applied Retrieval Engineering/);assert.match(d.mode,/Extractive badge overview/);assert.equal(d.citations[0].ocr,true);assert.equal(d.citations[0].page,1);assert.ok(documents[0].text.includes(d.citations[0].text));
 });
+
+test('signed values and explicit spelled-out counts preserve quantitative meaning',()=>{
+ const cases=[
+ ['5 degrees','The temperature is -5 degrees.',false],
+ ['-5 degrees','The temperature is 5 degrees.',false],
+ ['-5 degrees','The temperature is −5 degrees.',true],
+ ['20 days','The duration is 10-20 days.',true],
+ ['150000 rupees','The balance is -1.5 lakh rupees.',false],
+ ['-150000 rupees','The balance is -1.5 lakh rupees.',true],
+ ['nine participants','There were 2 participants.',false],
+ ['two participants','There were 2 participants.',true],
+ ['नौ छात्र','The class has 2 students.',false],
+ ['दो छात्र','The class has 2 students.',true],
+ ['one can register online','Registration is available online.',true]
+ ];
+ for(const [answer,quote,pass] of cases){const ev=normalizeDocs([{name:'fixture.pdf',page:1,text:quote}]);const run=()=>verify({answer,citations:[{id:'d1',quote}]},ev);if(pass)assert.equal(run().verified,true,answer);else assert.throws(run,/Unsupported numeric claim/,answer);}
+});

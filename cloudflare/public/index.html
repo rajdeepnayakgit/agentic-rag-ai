@@ -26,7 +26,7 @@
     <section class="box"><span class="eyebrow">ACTIVE DOCUMENT</span><h3 id="doc">Cedar Lab sample.pdf</h3><small id="detail">Loading…</small><button id="reset" class="secondary">Restore sample</button></section>
     <section class="box">
       <h3>Upload a PDF</h3>
-      <p>Choose a PDF to load it automatically in your browser. Text or scanned PDFs · maximum 3 MB / 25 pages. Native text and OCR stay in this browser tab. Only selected excerpts are sent to the AI when you consent. Do not use sensitive data.</p>
+      <p>Choose a PDF to load it automatically in your browser. Text or scanned PDFs · maximum 3 MB / 25 pages. Native text and OCR stay in this browser tab. With your consent, selected excerpts and their filename/page metadata go to the Cloudflare Worker for citations. The AI model gets the question and selected passage text, not filenames or source URLs. Do not use sensitive data.</p>
       <label for="file" class="sr">Choose a PDF</label>
       <input type="file" id="file" accept="application/pdf,.pdf">
       <label for="ocrMode">Local image text recognition (OCR)</label>
@@ -40,7 +40,7 @@
     <section class="box">
       <h3>Source routing</h3><label for="mode">Search mode</label>
       <select id="mode"><option value="auto">Auto select (uploaded PDF first)</option><option value="docs">Document only</option><option value="web">Web only</option></select>
-      <label class="consent"><input type="checkbox" id="aiConsent"> Allow Cloudflare AI to process my question and, if applicable, selected PDF excerpts. Required for AI answers in all search modes.</label>
+      <label class="consent"><input type="checkbox" id="aiConsent"> Allow the Cloudflare Worker to receive my question and selected PDF excerpts with filename/page metadata for citations. Cloudflare AI processes the question and excerpt text, without filename or URL metadata. Required in all search modes.</label>
       <label class="consent"><input type="checkbox" id="consent"> Allow my question to be sent to Wikipedia web search (not document text). With a PDF loaded, web search requires an explicit request or Web only mode.</label>
     </section>
   </aside>

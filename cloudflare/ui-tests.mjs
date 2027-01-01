@@ -233,3 +233,25 @@ test('entering evaluation view immediately stops active speech recognition',()=>
  h.get('#mic').onclick();assert.ok(recognition);h.get('#evaluationTab').events.click();assert.equal(recognition.aborted,true);
  assert.equal(h.requests.length,0);
 });
+
+test('UTF-8 budget ranks topical evidence even when the PDF has fewer than 24 passages',async()=>{
+ const filler='काल्पनिक अध्ययन की सामान्य जानकारी '.repeat(25).slice(0,820);
+ const pages=Array.from({length:20},(_,i)=>i===19?'प्रयोगशाला 17:30 बजे बंद होती है। '+filler.slice(0,760):filler);
+ const h=harness(undefined,pages);
+ await h.choose('small-hindi.pdf');
+ h.get('#aiConsent').checked=true;
+ await h.ask('When does the laboratory close?');
+ const body=h.requests[0];
+ assert.ok(body.documents.length<pages.length);
+ assert.equal(body.documents[0].page,1);
+ assert.ok(body.documents.some(d=>d.page===20&&d.text===pages[19].trim()));
+ assert.ok(new TextEncoder().encode(JSON.stringify(body)).length<=34500);
+});
+
+test('a PDF that fits both limits keeps all passages in source order',async()=>{
+ const h=harness(undefined,['Introductory notes','Contents','Laboratory closing time is 17:30.']);
+ await h.choose('short.pdf');
+ h.get('#aiConsent').checked=true;
+ await h.ask('When does the laboratory close?');
+ assert.deepEqual(h.requests[0].documents.map(d=>d.page),[1,2,3]);
+});

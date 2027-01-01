@@ -95,17 +95,17 @@ function numericFacts(text,includeWords=false){
  // letter or number is a range/code separator, not a negative sign.
  const signed=(value,offset,input)=>value.startsWith('-')&&offset>0&&/[\p{L}\p{N}]/u.test(input[offset-1])?value.slice(1):value;
  const addTime=(h,m)=>times.add(h*60+m);
- // Normalize common written Hindi clock phrases alongside digit-based clocks.
- normalized=normalized.replace(/(सुबह|सवेरे|प्रातः|दोपहर|शाम)\s+([\p{L}\p{M}\d]+)\s*बजे/gu,(whole,period,word)=>{
-  const h=/^\d+$/.test(word)?Number(word):numberWords[word];
-  if(!Number.isInteger(h)||h<1||h>12)return whole;
-  addTime(h%12+(/दोपहर|शाम/u.test(period)?12:0),0);return ' ';
- });
- // Normalize explicit clock times, preserving AM/PM and minute semantics rather
- // than treating their components as unrelated numbers.
- normalized=normalized.replace(/\b(0?[1-9]|1[0-2])(?::([0-5]\d))?\s*([ap])\.?\s*m\.?(?![a-z])/gi,(_,h,m,ap)=>{
-  addTime(Number(h)%12+(ap.toLowerCase()==='p'?12:0),Number(m||0));return ' ';
- });
+ // Parse complete clocks before quantities. An isolated count cannot
+ // establish the hour, minutes or AM/PM of an event.
+ const clock12=(whole,word,minutes,pm)=>{
+  const hour=/^\d+$/.test(word)?Number(word):numberWords[word];
+  if(!Number.isInteger(hour)||hour<1||hour>12)return whole;
+  addTime(hour%12+(pm?12:0),Number(minutes||0));return ' ';
+ };
+ normalized=normalized.replace(/(सुबह|सवेरे|प्रातः|दोपहर|शाम)\s+([\p{L}\p{M}\d]+)(?::([0-5]\d))?\s*बजे/gu,
+  (whole,period,word,m)=>clock12(whole,word,m,/दोपहर|शाम/u.test(period)));
+ normalized=normalized.replace(/\b(0?[1-9]|1[0-2]|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)(?::([0-5]\d))?\s*([ap]\.?\s*m\.?|in the (?:morning|afternoon|evening))(?![a-z])/g,
+  (whole,word,m,period)=>clock12(whole,word,m,/^p|afternoon|evening/.test(period)));
  normalized=normalized.replace(/\b([01]?\d|2[0-3]):([0-5]\d)\b/g,(_,h,m)=>{addTime(Number(h),Number(m));return ' '});
  // Normalize explicit quantity scales without allowing their individual digits
  // to pass as different quantities.
@@ -130,17 +130,11 @@ function numericFacts(text,includeWords=false){
  return {values,times};
 }
 export function numbersSupported(answer,citations){
- const stated=numericFacts(answer),source=numericFacts(citations.map(c=>c.text).join(' '),true);
- if(![...stated.values].every(v=>source.values.has(v)))return false;
- return [...stated.times].every(t=>{
-  if(source.times.has(t))return true;
-  // Written-out time words (e.g. Hindi “सुबह दस बजे”) have no explicit
-  // numeric clock token. The existing independent grounding reviewer still
-  // checks whether the hour, minute and AM/PM meaning are supported.
-  if(source.times.size)return false;
-  const h=Math.floor(t/60),m=t%60;
-  return (source.values.has(String(h))||source.values.has(String(h%12||12)))&&(m===0||source.values.has(String(m)));
- });
+ // Parse quotes separately so a number at one quote boundary cannot
+ // acquire a time or scale marker from the next citation.
+ const stated=numericFacts(answer),sources=citations.map(c=>numericFacts(c.text,true));
+ return [...stated.values].every(v=>sources.some(s=>s.values.has(v)))&&
+        [...stated.times].every(t=>sources.some(s=>s.times.has(t)));
 }
 export async function reviewGrounding(q,checked,env){
  // Review only the already-validated quotations, not the full PDF or other passage text.

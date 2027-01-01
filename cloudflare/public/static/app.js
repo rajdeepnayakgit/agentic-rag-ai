@@ -70,7 +70,10 @@ async function ask(q,clearDraft=false){
  const body={question:q,language,source:mode,web_consent:$('#consent').checked,ai_consent:$('#aiConsent').checked};
  if(localDocs&&!webOnly){
   body.documents=[];
-  if(overviewQuestion(q)){
+  if(localDocs.length<=24&&bodyBytes({...body,documents:localDocs})<=34500){
+   // Keep the original page and chunk order when nothing needs trimming.
+   body.documents=localDocs;
+  }else if(overviewQuestion(q)){
    // Select evenly at the actual UTF-8 budget; never simply drop the final pages.
    for(let count=Math.min(24,localDocs.length);count>=1;count--){
     const candidates=representativePassages(localDocs,count);

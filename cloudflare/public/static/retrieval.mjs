@@ -66,7 +66,8 @@ function normalWords(s){return lexicalWords(String(s).replace(/[०-९]/g,c=>St
 
 export function rankLocal(question,docs,limit=24){
  limit=Math.max(1,Math.min(24,Math.floor(limit)||24));
- if(docs.length<=limit)return [...docs];
+ // The caller applies a UTF-8 byte limit after the count limit. Even a
+ // short list may be clipped, so put topical matches near the front.
  if(overviewQuestion(question))return representativePassages(docs,limit);
  const querySet=new Set(normalWords(question));
  const terms=[...querySet].filter(w=>w.length>1&&!STOP.has(w)).slice(0,100);

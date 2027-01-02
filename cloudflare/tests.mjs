@@ -200,3 +200,40 @@ test('signed values and explicit spelled-out counts preserve quantitative meanin
  ];
  for(const [answer,quote,pass] of cases){const ev=normalizeDocs([{name:'fixture.pdf',page:1,text:quote}]);const run=()=>verify({answer,citations:[{id:'d1',quote}]},ev);if(pass)assert.equal(run().verified,true,answer);else assert.throws(run,/Unsupported numeric claim/,answer);}
 });
+
+test('hour and minute claims need clock evidence inside a single quote',()=>{
+ const check=(answer,...texts)=>{
+  const evidence=normalizeDocs(texts.map((text,i)=>({name:'sample.pdf',page:i+1,text})));
+  return verify({answer,citations:evidence.map(d=>({id:d.id,quote:d.text}))},evidence);
+ };
+ for(const [answer,...quotes] of [
+  ['It opens at 10 AM.','The library employs 10 people.'],
+  ['It opens at 09:30.','There are 9 rooms with 30 chairs each.'],
+  ['It closes at 4 PM.','The minimum age is 4','PM means project manager.'],
+  ['It opens at 10 PM.','It opens at ten in the morning.'],
+  ['It opens at ten a.m.','The library employs ten people.'],
+  ['यह सुबह दस बजे खुलता है।','इसमें दस कर्मचारी हैं।']
+ ])assert.throws(()=>check(answer,...quotes),/Unsupported numeric claim/,answer);
+ assert.ok(check('It opens at 10 AM.','It opens at ten in the morning.').verified);
+ assert.ok(check('It closes at 16:00.','It closes at four p.m.').verified);
+ assert.ok(check('It opens at 4:30 PM.','यह शाम ४:३० बजे खुलता है।').verified);
+ assert.ok(check('It opens at ten a.m.','It opens at 10:00.').verified);
+ assert.ok(check('Open from 09:30 to 16:00.','Open from 9:30 am.','Doors close at 4 PM.').verified);
+});
+
+test('written negative signs and leading decimal points preserve numeric meaning',()=>{
+ const check=(answer,text)=>{const docs=normalizeDocs([{name:'sample.pdf',page:1,text}]);return verify({answer,citations:[{id:'d1',quote:text}]},docs);};
+ for(const [answer,text] of [
+  ['Temperature is minus 5 degrees.','Temperature is 5 degrees.'],
+  ['Temperature is negative 5 degrees.','Temperature is 5 degrees.'],
+  ['तापमान ऋणात्मक ५ डिग्री है।','तापमान ५ डिग्री है।'],
+  ['Concentration is .5%.','Concentration is 5%.'],
+  ['The amount is .5 million.','The amount is 5 million.']
+ ])assert.throws(()=>check(answer,text),/Unsupported numeric claim/,answer);
+ for(const [answer,text] of [
+  ['Temperature is minus 5 degrees.','Temperature is -5 degrees.'],
+  ['Temperature is -5 degrees.','Temperature is negative 5 degrees.'],
+  ['Concentration is .5%.','Concentration is 0.5%.'],
+  ['The amount is .5 million.','The amount is 500,000.']
+ ])assert.ok(check(answer,text).verified,answer);
+});

@@ -90,6 +90,8 @@ const multipliers={lakh:100000,lac:100000,crore:10000000,thousand:1000,million:1
 const canonicalNumber=n=>String(Number(Number(n).toPrecision(15)));
 function numericFacts(text,includeWords=false){
  let normalized=asciiDigits(text).toLowerCase().replace(/−/g,'-').replace(/(?<=\d),(?=\d{2,3}(?:[^\d]|$))/g,'');
+ // Normalize explicitly written minus signs before parsing digit-based values.
+ normalized=normalized.replace(/(?:\b(?:minus|negative)|ऋणात्मक)\s+(?=\d|\.\d)/gu,'-');
  const values=new Set(),times=new Set();
  // The minus in a signed value is meaningful. A hyphen joined to a preceding
  // letter or number is a range/code separator, not a negative sign.
@@ -109,10 +111,10 @@ function numericFacts(text,includeWords=false){
  normalized=normalized.replace(/\b([01]?\d|2[0-3]):([0-5]\d)\b/g,(_,h,m)=>{addTime(Number(h),Number(m));return ' '});
  // Normalize explicit quantity scales without allowing their individual digits
  // to pass as different quantities.
- normalized=normalized.replace(/(-?\d+(?:\.\d+)?)\s*(lakh|lac|crore|thousand|million|billion|लाख|करोड़|करोड|हजार|हज़ार)(?=$|[^\p{L}\p{M}])/gu,(_,v,unit,offset,input)=>{
+ normalized=normalized.replace(/(-?(?:\d+(?:\.\d+)?|\.\d+))\s*(lakh|lac|crore|thousand|million|billion|लाख|करोड़|करोड|हजार|हज़ार)(?=$|[^\p{L}\p{M}])/gu,(_,v,unit,offset,input)=>{
   values.add(canonicalNumber(Number(signed(v,offset,input))*multipliers[unit]));return ' ';
  });
- for(const match of normalized.matchAll(/-?\d+(?:\.\d+)?/g))values.add(canonicalNumber(signed(match[0],match.index,normalized)));
+ for(const match of normalized.matchAll(/-?(?:\d+(?:\.\d+)?|\.\d+)/g))values.add(canonicalNumber(signed(match[0],match.index,normalized)));
  // Catch simple spelled-out counts (e.g. “nine participants”) in
  // answers too; do not treat an ordinary pronoun such as “one can” as a count.
  // Multiword cardinals and unit meaning still need the semantic reviewer.

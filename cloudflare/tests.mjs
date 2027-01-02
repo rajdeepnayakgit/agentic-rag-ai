@@ -220,3 +220,20 @@ test('hour and minute claims need clock evidence inside a single quote',()=>{
  assert.ok(check('It opens at ten a.m.','It opens at 10:00.').verified);
  assert.ok(check('Open from 09:30 to 16:00.','Open from 9:30 am.','Doors close at 4 PM.').verified);
 });
+
+test('written negative signs and leading decimal points preserve numeric meaning',()=>{
+ const check=(answer,text)=>{const docs=normalizeDocs([{name:'sample.pdf',page:1,text}]);return verify({answer,citations:[{id:'d1',quote:text}]},docs);};
+ for(const [answer,text] of [
+  ['Temperature is minus 5 degrees.','Temperature is 5 degrees.'],
+  ['Temperature is negative 5 degrees.','Temperature is 5 degrees.'],
+  ['तापमान ऋणात्मक ५ डिग्री है।','तापमान ५ डिग्री है।'],
+  ['Concentration is .5%.','Concentration is 5%.'],
+  ['The amount is .5 million.','The amount is 5 million.']
+ ])assert.throws(()=>check(answer,text),/Unsupported numeric claim/,answer);
+ for(const [answer,text] of [
+  ['Temperature is minus 5 degrees.','Temperature is -5 degrees.'],
+  ['Temperature is -5 degrees.','Temperature is negative 5 degrees.'],
+  ['Concentration is .5%.','Concentration is 0.5%.'],
+  ['The amount is .5 million.','The amount is 500,000.']
+ ])assert.ok(check(answer,text).verified,answer);
+});
